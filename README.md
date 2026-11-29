@@ -1,7 +1,7 @@
 # Unfolder
 
 **A lightweight hero accordion module for Joomla 5.4+ and Joomla 6.**
-By Chaotic Fish Design · Version 0.1.0 · GPL-2.0-or-later
+By Chaotic Fish Design · Version 0.1.1 · GPL-2.0-or-later
 
 Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover or click. Each panel can carry an image, a background video (media library file, direct URL, YouTube or Vimeo), a headline, short text and up to two buttons. It works with any template and does not rely on UIkit, Bootstrap, jQuery or any other framework.
 
@@ -38,7 +38,7 @@ Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover
   - **All equal:** equal columns over a shared cover image. Visitors click a column to open it; the × button or Escape returns to equal columns.
   - **One panel open:** a chosen panel starts expanded, with optional auto-rotation.
 - **Adjustable open width:** the open panel's share of the hero (50–85%) plus a minimum strip width, both set with sliders.
-- **Hover or click** on desktop. Touch devices always use tap.
+- **Click or hover** to switch between open panels on desktop (click by default). Touch devices always use tap.
 - **Mobile layouts:** stacked bars that expand on tap, or a swipe row of full cards. The breakpoint is configurable.
 - **Background video** from the media library, a direct HTTPS file URL, YouTube or Vimeo, loaded only when its panel first opens.
 - **Optional sound and WebVTT captions** for media-library and direct-URL videos.
@@ -83,7 +83,7 @@ Then open `http://localhost:8000/unfolder-demo.html`. On macOS or Linux, use `py
 ## Installation
 
 1. In Joomla administrator go to **System → Install → Extensions**.
-2. Upload `mod_unfolder-0.1.0.zip`.
+2. Upload `mod_unfolder-0.1.1.zip`.
 3. Go to **Content → Site Modules → New → Unfolder**.
 
 The installer copies the module to `modules/mod_unfolder` and its assets to `media/mod_unfolder`.
@@ -122,7 +122,7 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 |---|---|---|
 | Starting State | All equal | *All equal* or *One panel open*. |
 | Initially Open Panel | 1 | For *One panel open*. |
-| Desktop Trigger | Hover | With hover, moving the mouse over a strip switches panels. In *All equal* mode the first panel always opens with a click, so the equal layout doesn't jump as the mouse passes over it. |
+| Switching Between Panels | Click | How visitors move between panels once one is open. *Click* switches only when a strip is clicked; *Hover* switches as the mouse moves over a strip. Opening a panel from the equal columns is always a click, so the layout doesn't jump as the mouse passes over it. |
 | Auto-rotate (seconds) | 0 (off) | For *One panel open* only. Pauses on hover or focus, stops when a visitor clicks, and is disabled for visitors who prefer reduced motion. A pause/play button appears automatically. |
 | Cover Image / Cover Focus Point | — | For *All equal*. Spans all columns while nothing is open. |
 
@@ -287,7 +287,7 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 - If *Show Captions* is *When sound is on*, click the speaker button first.
 - Captions on another domain need CORS headers on both the VTT file and the video.
 
-**Hover doesn't switch panels.** In *All equal* mode the first panel opens with a click by design; hover switching starts once a panel is open. Touch screens always use tap.
+**Panels switch on hover when set to Click (or the reverse).** View the page source and find `data-trigger` on the `<section class="unf …">` element. If it doesn't match your setting, a cached copy is being served: clear Joomla's cache (**System → Clear Cache**) and your browser cache. Opening from the equal columns is always a click by design.
 
 **Labels wrap in the equal columns.** Shorten the labels, or reduce the panel count. 3–5 panels work best.
 
@@ -313,7 +313,7 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 ## File structure
 
 ```
-mod_unfolder-0.1.0.zip
+mod_unfolder-0.1.1.zip
 ├── mod_unfolder.xml              Manifest
 ├── services/provider.php         Service provider
 ├── src/
@@ -333,6 +333,10 @@ mod_unfolder-0.1.0.zip
 ```
 
 ## Changelog
+
+### 0.1.1 (2026-09)
+- "Desktop Trigger" renamed **Switching Between Panels** (Click / Hover), now defaulting to **Click**. Existing modules keep their saved setting.
+- JavaScript now treats a missing trigger value as click instead of hover.
 
 ### 0.1.0 (2026-09)
 - First release.

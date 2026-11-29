@@ -125,7 +125,7 @@ class UnfolderHelper
             'class'      => $suffix !== '' ? ' ' . $suffix : '',
             'start'      => $start,
             'active'     => $this->clamp((int) $params->get('active', 1), 1, $count) - 1,
-            'trigger'    => $this->oneOf((string) $params->get('trigger', 'hover'), ['hover', 'click'], 'hover'),
+            'trigger'    => $this->oneOf((string) $params->get('trigger', 'click'), ['click', 'hover'], 'click'),
             'autoplay'   => $start === 'first' ? $this->clamp((int) $params->get('autoplay', 0), 0, 30) * 1000 : 0,
             'mobile'     => $this->oneOf((string) $params->get('mobile_layout', 'stack'), ['stack', 'swipe'], 'stack'),
             'breakpoint' => $this->clamp((int) $params->get('breakpoint', 768), 320, 1600),

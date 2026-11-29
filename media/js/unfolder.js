@@ -1,4 +1,4 @@
-/*! Unfolder v0.1.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
@@ -35,7 +35,7 @@
     const tabs = panels.map((p) => p.querySelector(".unf-tab"));
     const toggle = root.querySelector(".unf-toggle");
     const text = (key, fallback) => root.dataset[key] || fallback;
-    const trigger = root.dataset.trigger === "click" ? "click" : "hover";
+    const trigger = root.dataset.trigger === "hover" ? "hover" : "click";
     const restMode = root.dataset.start === "rest";
     const mq = matchMedia(`(max-width: ${(parseInt(root.dataset.breakpoint, 10) || 768) - 0.02}px)`);
     const interval = panels.length > 1 && !restMode ? (parseInt(root.dataset.autoplay, 10) || 0) : 0;

@@ -5,7 +5,7 @@
 	<creationDate>2026-09</creationDate>
 	<copyright>(C) 2026 Chaotic Fish Design. All rights reserved.</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-	<version>0.1.0</version>
+	<version>0.1.1</version>
 	<description>MOD_UNFOLDER_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Unfolder</namespace>
 
@@ -46,9 +46,9 @@
 					<option value="first">MOD_UNFOLDER_START_FIRST</option>
 				</field>
 				<field name="active" type="number" default="1" min="1" max="7" filter="integer" label="MOD_UNFOLDER_FIELD_ACTIVE_LABEL" showon="start:first"/>
-				<field name="trigger" type="list" default="hover" label="MOD_UNFOLDER_FIELD_TRIGGER_LABEL" description="MOD_UNFOLDER_FIELD_TRIGGER_DESC" validate="options">
-					<option value="hover">MOD_UNFOLDER_TRIGGER_HOVER</option>
+				<field name="trigger" type="list" default="click" label="MOD_UNFOLDER_FIELD_TRIGGER_LABEL" description="MOD_UNFOLDER_FIELD_TRIGGER_DESC" validate="options">
 					<option value="click">MOD_UNFOLDER_TRIGGER_CLICK</option>
+					<option value="hover">MOD_UNFOLDER_TRIGGER_HOVER</option>
 				</field>
 				<field name="autoplay" type="number" default="0" min="0" max="30" filter="integer" label="MOD_UNFOLDER_FIELD_AUTOPLAY_LABEL" description="MOD_UNFOLDER_FIELD_AUTOPLAY_DESC" showon="start:first"/>
 				<field name="cover" type="media" label="MOD_UNFOLDER_FIELD_COVER_LABEL" description="MOD_UNFOLDER_FIELD_COVER_DESC" showon="start:rest"/>

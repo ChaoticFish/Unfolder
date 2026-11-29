@@ -6,7 +6,7 @@
 <title>Unfolder demo · Chaotic Fish Design</title>
 <!-- Module CSS (identical to media/css/unfolder.css) -->
 <style>
-/*! Unfolder v0.1.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 .unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);overflow:hidden;position:relative}
 .unf *,.unf *::before,.unf *::after{box-sizing:border-box}
 .unf-cover{background:var(--unf-cover,var(--unf-bg-base));inset:0;position:absolute}
@@ -117,10 +117,10 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
       <option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option>
     </select>
   </label>
-  <label>Desktop trigger
+  <label>Switching panels
     <select id="c-trigger">
-      <option value="hover" selected>Hover (click on touch)</option>
-      <option value="click">Click only</option>
+      <option value="click" selected>Click</option>
+      <option value="hover">Hover</option>
     </select>
   </label>
   <label>Mobile layout
@@ -136,7 +136,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 <div id="demo"></div>
 
 <div class="demo-note">
-  <p><strong>Unfolder v0.1.0 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
+  <p><strong>Unfolder v0.1.1 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
   <p>"Trails" is a local-style MP4 with <strong>sound and captions</strong>: open it and click the speaker button. "Kitchen" is YouTube and "Stables" is Vimeo, both as silent background loops.</p>
   <p><strong>YouTube needs a web server.</strong> Opened straight from your drive (file://), YouTube refuses to play (Error 153) because no referrer is sent. Run <code>py -m http.server 8000</code> in this folder and open <code>http://localhost:8000/unfolder-demo.html</code>.</p>
   <p>Resize below 768px to see the mobile layout. Escape closes an open panel in All-equal mode.</p>
@@ -144,7 +144,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 
 <!-- Module JS (identical to media/js/unfolder.js) -->
 <script>
-/*! Unfolder v0.1.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
@@ -181,7 +181,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
     const tabs = panels.map((p) => p.querySelector(".unf-tab"));
     const toggle = root.querySelector(".unf-toggle");
     const text = (key, fallback) => root.dataset[key] || fallback;
-    const trigger = root.dataset.trigger === "click" ? "click" : "hover";
+    const trigger = root.dataset.trigger === "hover" ? "hover" : "click";
     const restMode = root.dataset.start === "rest";
     const mq = matchMedia(`(max-width: ${(parseInt(root.dataset.breakpoint, 10) || 768) - 0.02}px)`);
     const interval = panels.length > 1 && !restMode ? (parseInt(root.dataset.autoplay, 10) || 0) : 0;
