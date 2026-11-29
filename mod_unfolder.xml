@@ -5,7 +5,7 @@
 	<creationDate>2026-09</creationDate>
 	<copyright>(C) 2026 Chaotic Fish Design. All rights reserved.</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-	<version>0.1.3</version>
+	<version>0.1.4</version>
 	<description>MOD_UNFOLDER_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Unfolder</namespace>
 
@@ -52,6 +52,7 @@
 				</field>
 				<field name="autoplay" type="number" default="0" min="0" max="30" filter="integer" label="MOD_UNFOLDER_FIELD_AUTOPLAY_LABEL" description="MOD_UNFOLDER_FIELD_AUTOPLAY_DESC" showon="start:first"/>
 				<field name="cover" type="media" label="MOD_UNFOLDER_FIELD_COVER_LABEL" description="MOD_UNFOLDER_FIELD_COVER_DESC" showon="start:rest"/>
+				<field name="cover_mobile" type="media" label="MOD_UNFOLDER_FIELD_COVER_MOBILE_LABEL" description="MOD_UNFOLDER_FIELD_COVER_MOBILE_DESC" showon="start:rest"/>
 				<field name="cover_position" type="list" default="center" label="MOD_UNFOLDER_FIELD_POSITION_LABEL" showon="start:rest" validate="options">
 					<option value="center">MOD_UNFOLDER_POS_CENTER</option>
 					<option value="top">MOD_UNFOLDER_POS_TOP</option>
@@ -78,6 +79,17 @@
 				<field name="strip_min" type="unfolderrange" default="56" min="40" max="120" step="4" unit="px" label="MOD_UNFOLDER_FIELD_STRIP_MIN_LABEL" description="MOD_UNFOLDER_FIELD_STRIP_MIN_DESC"/>
 				<field name="height" type="unfolderrange" default="88" min="40" max="100" step="2" unit="%" label="MOD_UNFOLDER_FIELD_HEIGHT_LABEL" description="MOD_UNFOLDER_FIELD_HEIGHT_DESC"/>
 				<field name="max_height" type="number" default="760" min="0" filter="integer" label="MOD_UNFOLDER_FIELD_MAX_HEIGHT_LABEL" description="MOD_UNFOLDER_FIELD_MAX_HEIGHT_DESC"/>
+				<field name="overlay" type="unfolderrange" default="100" min="0" max="150" step="5" unit="%" label="MOD_UNFOLDER_FIELD_OVERLAY_LABEL" description="MOD_UNFOLDER_FIELD_OVERLAY_DESC"/>
+				<field name="content_position" type="list" default="bottom-left" label="MOD_UNFOLDER_FIELD_CONTENT_POS_LABEL" description="MOD_UNFOLDER_FIELD_CONTENT_POS_DESC" validate="options">
+					<option value="bottom-left">MOD_UNFOLDER_CONTENT_BOTTOM_LEFT</option>
+					<option value="bottom-center">MOD_UNFOLDER_CONTENT_BOTTOM_CENTER</option>
+					<option value="center">MOD_UNFOLDER_CONTENT_CENTER</option>
+				</field>
+				<field name="speed" type="list" default="normal" label="MOD_UNFOLDER_FIELD_SPEED_LABEL" validate="options">
+					<option value="snappy">MOD_UNFOLDER_SPEED_SNAPPY</option>
+					<option value="normal">MOD_UNFOLDER_SPEED_NORMAL</option>
+					<option value="relaxed">MOD_UNFOLDER_SPEED_RELAXED</option>
+				</field>
 				<field name="accent" type="color" default="#f2c14e" label="MOD_UNFOLDER_FIELD_ACCENT_LABEL"/>
 				<field name="text_color" type="color" default="#ffffff" label="MOD_UNFOLDER_FIELD_TEXT_COLOR_LABEL"/>
 				<field name="label_case" type="list" default="uppercase" label="MOD_UNFOLDER_FIELD_LABEL_CASE_LABEL" validate="options">
@@ -110,6 +122,7 @@
 			<fieldset name="advanced">
 				<field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout"/>
 				<field name="moduleclass_sfx" type="textarea" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" rows="3" validate="CssIdentifier"/>
+				<field name="custom_css" type="textarea" filter="raw" rows="8" class="font-monospace" label="MOD_UNFOLDER_FIELD_CUSTOM_CSS_LABEL" description="MOD_UNFOLDER_FIELD_CUSTOM_CSS_DESC"/>
 			</fieldset>
 		</fields>
 	</config>

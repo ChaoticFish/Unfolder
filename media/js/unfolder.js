@@ -1,4 +1,4 @@
-/*! Unfolder v0.1.3 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.4 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
@@ -132,10 +132,19 @@
       m.appendChild(f);
     }
 
+    /* ---------- Events for analytics ----------
+       document.addEventListener("unfolder:open", (e) => console.log(e.detail));
+       detail = { id, index, label, source }  source: click | hover | keyboard | auto | swipe | link | close */
+    const emit = (name, i, source) => root.dispatchEvent(new CustomEvent("unfolder:" + name, {
+      bubbles: true,
+      detail: { id: root.id, index: i, label: tabs[i] ? tabs[i].getAttribute("aria-label") || "" : "", source }
+    }));
+
     /* ---------- State ---------- */
 
-    function activate(i, focus) {
+    function activate(i, focus, source) {
       if (i >= 0) i = wrap(i);
+      const prev = active;
       active = i;
       const sw = isSwipe();
       root.classList.toggle("is-rest", i < 0);
@@ -148,12 +157,16 @@
         media(p, on);
       });
       if (focus && i >= 0) tabs[i].focus();
+      if (source && source !== "init" && i !== prev) {
+        if (i >= 0) emit("open", i, source);
+        else if (prev >= 0) emit("close", prev, source);
+      }
     }
 
     function close() {
       if (active < 0) return;
       const was = active;
-      activate(-1);
+      activate(-1, false, "close");
       tabs[was].focus();
     }
 
@@ -178,7 +191,7 @@
     /* ---------- Events ---------- */
 
     panels.forEach((p, i) => {
-      tabs[i].addEventListener("click", () => { if (i !== active) activate(i); setPlaying(false); });
+      tabs[i].addEventListener("click", () => { if (i !== active) activate(i, false, "click"); setPlaying(false); });
 
       const x = p.querySelector(".unf-close");
       if (x) x.addEventListener("click", close);
@@ -189,7 +202,7 @@
       p.addEventListener("mouseenter", () => {
         if (trigger !== "hover" || !FINE.matches || mq.matches || active < 0) return;
         clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(() => activate(i), 120);
+        hoverTimer = setTimeout(() => activate(i, false, "hover"), 120);
       });
       p.addEventListener("mouseleave", () => clearTimeout(hoverTimer));
     });
@@ -206,7 +219,7 @@
       e.preventDefault();
       setPlaying(false);
       if (active < 0) tabs[wrap(n)].focus();
-      else activate(n, true);
+      else activate(n, true, "keyboard");
     });
 
     root.addEventListener("keydown", (e) => {
@@ -216,7 +229,7 @@
     track.addEventListener("animationend", (e) => {
       if (!playing || active < 0 || !e.target.classList.contains("unf-progress")) return;
       const n = wrap(active + 1);
-      activate(n);
+      activate(n, false, "auto");
       if (isSwipe()) centre(n);
     });
 
@@ -233,7 +246,7 @@
         entries.forEach((en) => {
           if (en.isIntersecting) {
             const i = panels.indexOf(en.target);
-            if (i !== active) activate(i);
+            if (i !== active) activate(i, false, "swipe");
           }
         });
       }, { root: track, threshold: 0.6 });
@@ -243,14 +256,29 @@
     function layout() {
       root.classList.toggle("is-mobile", mq.matches);
       if (isSwipe() && active < 0) active = 0;
-      activate(active);
+      activate(active, false, "init");
       if (isSwipe()) centre(active);
+    }
+
+    /* ---------- Link to a panel: page.html#stables opens the panel named "stables" ---------- */
+
+    function fromHash() {
+      let name = "";
+      try { name = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+      if (!name) return;
+      const i = panels.findIndex((p) => p.dataset.unfAnchor === name);
+      if (i < 0) return;
+      setPlaying(false);
+      activate(i, false, "link");
+      if (isSwipe()) centre(i);
     }
 
     mq.addEventListener("change", layout);
     RM.addEventListener("change", () => setPlaying(playing));
     layout();
     setPlaying(true);
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
   }
 
   window.Unfolder = { init };

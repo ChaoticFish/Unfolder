@@ -6,12 +6,12 @@
 <title>Unfolder demo · Chaotic Fish Design</title>
 <!-- Module CSS (identical to media/css/unfolder.css) -->
 <style>
-/*! Unfolder v0.1.3 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
-.unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);overflow:hidden;position:relative}
+/*! Unfolder v0.1.4 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+.unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-overlay:1;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);container-type:inline-size;overflow:hidden;position:relative}
 .unf *,.unf *::before,.unf *::after{box-sizing:border-box}
 .unf-cover{background:var(--unf-cover,var(--unf-bg-base));inset:0;position:absolute}
 .unf-cover img{display:block;height:100%;object-fit:cover;width:100%}
-.unf-cover::after{background:rgb(0 0 0/.55);content:"";inset:0;position:absolute}
+.unf-cover::after{background:rgb(0 0 0/calc(.55*var(--unf-overlay)));content:"";inset:0;position:absolute}
 .unf-track{display:flex;height:var(--unf-height);position:relative}
 .unf-panel{flex:1 1 0;min-width:var(--unf-strip-min);overflow:hidden;position:relative;transition:flex-grow var(--unf-duration) var(--unf-ease),background .3s}
 .unf-panel+.unf-panel{border-left:1px solid rgb(255 255 255/.18)}
@@ -23,8 +23,8 @@
 .unf-media iframe{border:0;height:max(100cqh,56.25cqw);left:50%;opacity:0;pointer-events:none;position:absolute;top:50%;transform:translate(-50%,-50%);transition:opacity .6s ease;width:max(100cqw,177.78cqh)}
 .unf-media iframe.is-loaded{opacity:1}
 .unf-panel.is-active .unf-media img,.unf-panel.is-active .unf-media video{transform:scale(1)}
-.unf-media::after{background:linear-gradient(to top,rgb(0 0 0/.78),rgb(0 0 0/.12) 55%,rgb(0 0 0/.3));content:"";inset:0;position:absolute}
-.unf-panel:not(.is-active) .unf-media::after{background:rgb(0 0 0/.6)}
+.unf-media::after{background:linear-gradient(to top,rgb(0 0 0/calc(.78*var(--unf-overlay))),rgb(0 0 0/calc(.12*var(--unf-overlay))) 55%,rgb(0 0 0/calc(.3*var(--unf-overlay))));content:"";inset:0;position:absolute}
+.unf-panel:not(.is-active) .unf-media::after{background:rgb(0 0 0/calc(.6*var(--unf-overlay)))}
 .unf-tab{align-items:flex-start;background:none;border:0;color:inherit;cursor:pointer;display:flex;font:inherit;inset:0;justify-content:center;padding:2.5rem 0;position:absolute;z-index:1}
 .unf-tab:focus-visible{outline:3px solid var(--unf-accent);outline-offset:-6px}
 .unf-label{font-size:.75rem;font-weight:600;letter-spacing:.14em;opacity:1;text-transform:var(--unf-label-case);transition:opacity .3s;white-space:nowrap;writing-mode:vertical-rl}
@@ -42,7 +42,7 @@
 .unf-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .unf-close:focus-visible{outline:3px solid var(--unf-accent);outline-offset:2px}
 .unf--rest-mode .unf-panel.is-active .unf-close{display:block}
-.unf-content{bottom:0;left:0;opacity:0;padding:clamp(1.5rem,4vw,3.5rem);pointer-events:none;position:absolute;transform:translateY(1.5rem);transition:opacity .35s ease,transform .5s var(--unf-ease);width:min(42rem,80vw);z-index:2}
+.unf-content{bottom:0;left:0;opacity:0;padding:clamp(1.5rem,4vw,3.5rem);pointer-events:none;position:absolute;transform:translateY(1.5rem);transition:opacity .35s ease,transform .5s var(--unf-ease);width:min(42rem,calc(var(--unf-open)*100cqw - 1px),calc(100cqw - (var(--unf-count) - 1)*var(--unf-strip-min) - 1px));z-index:2}
 .unf-panel.is-active .unf-content{opacity:1;pointer-events:auto;transform:none;transition-delay:calc(var(--unf-duration)*.5)}
 .unf-kicker{font-size:.75rem;font-weight:600;letter-spacing:.14em;margin:0 0 .5rem;opacity:.8;text-transform:var(--unf-label-case)}
 .unf-title{font-family:var(--unf-title-font);font-size:clamp(2rem,5vw,4rem);font-weight:var(--unf-title-weight);letter-spacing:-.01em;line-height:1.05;margin:0 0 1rem}
@@ -68,6 +68,13 @@
 .unf-panel.is-sound .unf-ico-off{display:none}
 .unf-captions{background:rgb(0 0 0/.72);border-radius:.4rem;font-size:clamp(.95rem,1.4vw,1.15rem);left:50%;line-height:1.4;max-width:min(40rem,calc(100% - 8rem));padding:.45rem .8rem;pointer-events:none;position:absolute;text-align:center;top:1.25rem;transform:translateX(-50%);white-space:pre-line;width:max-content;z-index:4}
 .unf-captions[hidden]{display:none}
+.unf--content-bottom-center .unf-content,.unf--content-center .unf-content{left:50%;text-align:center}
+.unf--content-bottom-center .unf-content{transform:translate(-50%,1.5rem)}
+.unf--content-bottom-center .unf-panel.is-active .unf-content{transform:translate(-50%,0)}
+.unf--content-center .unf-content{bottom:auto;top:50%;transform:translate(-50%,calc(-50% + 1.5rem))}
+.unf--content-center .unf-panel.is-active .unf-content{transform:translate(-50%,-50%)}
+.unf--content-bottom-center .unf-text,.unf--content-center .unf-text{margin-left:auto;margin-right:auto}
+.unf--content-bottom-center .unf-actions,.unf--content-center .unf-actions{justify-content:center}
 .unf.is-mobile .unf-content{width:100%}
 .unf.is-mobile .unf-teaser{padding:1rem}
 .unf.is-mobile .unf-plus{margin-top:.6rem}
@@ -84,6 +91,8 @@
 .unf.is-mobile.unf--swipe .unf-panel{flex:0 0 88%;scroll-snap-align:center}
 .unf.is-mobile.unf--swipe .unf-tab,.unf.is-mobile.unf--swipe .unf-close{display:none}
 .unf.is-mobile.unf--swipe .unf-content{opacity:1;pointer-events:auto;transform:none}
+.unf.is-mobile.unf--content-bottom-center .unf-content,.unf.is-mobile.unf--content-center .unf-content{bottom:0;left:0;top:auto;transform:translateY(1.5rem)}
+.unf.is-mobile.unf--content-bottom-center .unf-panel.is-active .unf-content,.unf.is-mobile.unf--content-center .unf-panel.is-active .unf-content,.unf.is-mobile.unf--swipe.unf--content-bottom-center .unf-content,.unf.is-mobile.unf--swipe.unf--content-center .unf-content{transform:none}
 @keyframes unf-progress {
   from { width: 0; }
   to { width: 100%; }
@@ -102,6 +111,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 .demo-controls select{font:inherit;padding:.25rem .4rem}
 .demo-note{margin:0 auto;max-width:44rem;padding:2.5rem 1.25rem}
 .demo-note code{background:#dedad1;border-radius:4px;padding:.1em .35em}
+.demo-log{background:#23262a;color:#cfe8d5;font-family:ui-monospace,monospace;font-size:.8rem;margin:0;padding:.5rem 1.25rem}
 </style>
 </head>
 <body>
@@ -130,21 +140,38 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
     </select>
   </label>
   <label>Open width <input type="range" id="c-open" min="50" max="85" step="5" value="70"> <output id="c-open-out">70%</output></label>
+  <label>Shading <input type="range" id="c-overlay" min="0" max="150" step="5" value="100"> <output id="c-overlay-out">100%</output></label>
+  <label>Text position
+    <select id="c-pos">
+      <option value="bottom-left" selected>Bottom left</option>
+      <option value="bottom-center">Bottom centre</option>
+      <option value="center">Centre</option>
+    </select>
+  </label>
+  <label>Speed
+    <select id="c-speed">
+      <option value="snappy">Snappy</option>
+      <option value="normal" selected>Normal</option>
+      <option value="relaxed">Relaxed</option>
+    </select>
+  </label>
   <label><input type="checkbox" id="c-autoplay" checked> Auto-rotate (one-open mode only)</label>
 </div>
 
 <div id="demo"></div>
+<p class="demo-log" id="demo-log" aria-live="off">Analytics events: open or close a panel…</p>
 
 <div class="demo-note">
-  <p><strong>Unfolder v0.1.3 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
+  <p><strong>Unfolder v0.1.4 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
   <p>"Trails" is a local-style MP4 with <strong>sound and captions</strong>: open it and click the speaker button. "Kitchen" is YouTube and "Stables" is Vimeo, both as silent background loops.</p>
   <p><strong>YouTube needs a web server.</strong> Opened straight from your drive (file://), YouTube refuses to play (Error 153) because no referrer is sent. Run <code>py -m http.server 8000</code> in this folder and open <code>http://localhost:8000/unfolder-demo.html</code>.</p>
+  <p><strong>Link to a panel:</strong> <a href="#stables">#stables</a> or <a href="#night-sky">#night-sky</a> open that panel straight from a link. The dark bar under the hero shows the analytics event each open or close fires.</p>
   <p>Resize below 768px to see the mobile layout. Escape closes an open panel in All-equal mode.</p>
 </div>
 
 <!-- Module JS (identical to media/js/unfolder.js) -->
 <script>
-/*! Unfolder v0.1.3 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.4 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
@@ -278,10 +305,19 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
       m.appendChild(f);
     }
 
+    /* ---------- Events for analytics ----------
+       document.addEventListener("unfolder:open", (e) => console.log(e.detail));
+       detail = { id, index, label, source }  source: click | hover | keyboard | auto | swipe | link | close */
+    const emit = (name, i, source) => root.dispatchEvent(new CustomEvent("unfolder:" + name, {
+      bubbles: true,
+      detail: { id: root.id, index: i, label: tabs[i] ? tabs[i].getAttribute("aria-label") || "" : "", source }
+    }));
+
     /* ---------- State ---------- */
 
-    function activate(i, focus) {
+    function activate(i, focus, source) {
       if (i >= 0) i = wrap(i);
+      const prev = active;
       active = i;
       const sw = isSwipe();
       root.classList.toggle("is-rest", i < 0);
@@ -294,12 +330,16 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
         media(p, on);
       });
       if (focus && i >= 0) tabs[i].focus();
+      if (source && source !== "init" && i !== prev) {
+        if (i >= 0) emit("open", i, source);
+        else if (prev >= 0) emit("close", prev, source);
+      }
     }
 
     function close() {
       if (active < 0) return;
       const was = active;
-      activate(-1);
+      activate(-1, false, "close");
       tabs[was].focus();
     }
 
@@ -324,7 +364,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
     /* ---------- Events ---------- */
 
     panels.forEach((p, i) => {
-      tabs[i].addEventListener("click", () => { if (i !== active) activate(i); setPlaying(false); });
+      tabs[i].addEventListener("click", () => { if (i !== active) activate(i, false, "click"); setPlaying(false); });
 
       const x = p.querySelector(".unf-close");
       if (x) x.addEventListener("click", close);
@@ -335,7 +375,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
       p.addEventListener("mouseenter", () => {
         if (trigger !== "hover" || !FINE.matches || mq.matches || active < 0) return;
         clearTimeout(hoverTimer);
-        hoverTimer = setTimeout(() => activate(i), 120);
+        hoverTimer = setTimeout(() => activate(i, false, "hover"), 120);
       });
       p.addEventListener("mouseleave", () => clearTimeout(hoverTimer));
     });
@@ -352,7 +392,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
       e.preventDefault();
       setPlaying(false);
       if (active < 0) tabs[wrap(n)].focus();
-      else activate(n, true);
+      else activate(n, true, "keyboard");
     });
 
     root.addEventListener("keydown", (e) => {
@@ -362,7 +402,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
     track.addEventListener("animationend", (e) => {
       if (!playing || active < 0 || !e.target.classList.contains("unf-progress")) return;
       const n = wrap(active + 1);
-      activate(n);
+      activate(n, false, "auto");
       if (isSwipe()) centre(n);
     });
 
@@ -379,7 +419,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
         entries.forEach((en) => {
           if (en.isIntersecting) {
             const i = panels.indexOf(en.target);
-            if (i !== active) activate(i);
+            if (i !== active) activate(i, false, "swipe");
           }
         });
       }, { root: track, threshold: 0.6 });
@@ -389,14 +429,29 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
     function layout() {
       root.classList.toggle("is-mobile", mq.matches);
       if (isSwipe() && active < 0) active = 0;
-      activate(active);
+      activate(active, false, "init");
       if (isSwipe()) centre(active);
+    }
+
+    /* ---------- Link to a panel: page.html#stables opens the panel named "stables" ---------- */
+
+    function fromHash() {
+      let name = "";
+      try { name = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+      if (!name) return;
+      const i = panels.findIndex((p) => p.dataset.unfAnchor === name);
+      if (i < 0) return;
+      setPlaying(false);
+      activate(i, false, "link");
+      if (isSwipe()) centre(i);
     }
 
     mq.addEventListener("change", layout);
     RM.addEventListener("change", () => setPlaying(playing));
     layout();
     setPlaying(true);
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
   }
 
   window.Unfolder = { init };
@@ -427,11 +482,11 @@ const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",
 function build(o){
   const id="unf1",rest=o.start==="rest";
   const panels=DATA.slice(0,o.count).map((d,i)=>{
-    const h=i===0?"h1":"h2",open=!rest&&i===0;
+    const h=i===0?"h1":"h2",open=!rest&&i===0,slug=d.label.toLowerCase().replace(/[^a-z0-9]+/g,"-");
     const embed=d.embed?` data-unf-embed="${d.embed.provider}" data-unf-embed-id="${esc(d.embed.id)}"`:"";
     const track=d.captions?`<track kind="captions" data-unf-src="${esc(d.captions)}" srclang="en" label="Captions">`:"";
     const video=d.video?`<video muted loop playsinline preload="none" aria-hidden="true"><source data-unf-src="${esc(d.video)}" type="video/mp4">${track}</video>`:"";
-    return `<div class="unf-panel${open?" is-active":""}"${d.captions?' data-unf-captions="sound"':""}>
+    return `<div class="unf-panel${open?" is-active":""}" id="${slug}" data-unf-anchor="${slug}"${d.captions?' data-unf-captions="sound"':""}>
       <div class="unf-media" style="--unf-bg:${d.bg}"${embed}>${video}</div>
       <button class="unf-tab" type="button" id="${id}-t${i}" aria-controls="${id}-c${i}" aria-expanded="${open}" aria-label="${esc(d.label)}">
         <span class="unf-label">${esc(d.label)}</span>
@@ -449,7 +504,7 @@ function build(o){
       <span class="unf-progress" aria-hidden="true"></span>
     </div>`;
   }).join("");
-  return `<section class="unf" aria-label="Featured" data-unf-start="${o.start}" data-unf-trigger="${o.trigger}" data-unf-mobile="${o.mobile}" data-unf-breakpoint="768" data-unf-autoplay="${o.autoplay?6000:0}" data-unf-active="0" style="--unf-cover:${COVER};--unf-open:${o.open/100}">
+  return `<section class="unf${o.pos!=="bottom-left"?" unf--content-"+o.pos:""}" aria-label="Featured" data-unf-start="${o.start}" data-unf-trigger="${o.trigger}" data-unf-mobile="${o.mobile}" data-unf-breakpoint="768" data-unf-autoplay="${o.autoplay?6000:0}" data-unf-active="0" style="--unf-cover:${COVER};--unf-open:${o.open/100};--unf-overlay:${o.overlay/100};--unf-duration:${{snappy:".4s",normal:".6s",relaxed:".9s"}[o.speed]}">
     ${rest?'<div class="unf-cover" aria-hidden="true"></div>':""}
     <div class="unf-track">${panels}</div>
     <button class="unf-toggle" type="button" hidden></button>
@@ -457,10 +512,12 @@ function build(o){
 }
 const q=s=>document.querySelector(s),host=q("#demo");
 function render(){
-  host.innerHTML=build({start:q("#c-start").value,count:+q("#c-count").value,trigger:q("#c-trigger").value,mobile:q("#c-mobile").value,autoplay:q("#c-autoplay").checked,open:+q("#c-open").value});
+  host.innerHTML=build({start:q("#c-start").value,count:+q("#c-count").value,trigger:q("#c-trigger").value,mobile:q("#c-mobile").value,autoplay:q("#c-autoplay").checked,open:+q("#c-open").value,overlay:+q("#c-overlay").value,pos:q("#c-pos").value,speed:q("#c-speed").value});
   q("#c-open-out").textContent=q("#c-open").value+"%";
+  q("#c-overlay-out").textContent=q("#c-overlay").value+"%";
   Unfolder.init(host.querySelector(".unf"));
 }
+["open","close"].forEach(n=>document.addEventListener("unfolder:"+n,e=>{q("#demo-log").textContent=`Analytics event: unfolder:${n} → "${e.detail.label}" (source: ${e.detail.source})`;}));
 document.querySelectorAll(".demo-controls select,.demo-controls input").forEach(el=>el.addEventListener(el.type==="range"?"input":"change",render));
 render();
 })();

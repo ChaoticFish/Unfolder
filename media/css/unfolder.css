@@ -1,9 +1,9 @@
-/*! Unfolder v0.1.3 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
-.unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);overflow:hidden;position:relative}
+/*! Unfolder v0.1.4 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+.unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-overlay:1;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);container-type:inline-size;overflow:hidden;position:relative}
 .unf *,.unf *::before,.unf *::after{box-sizing:border-box}
 .unf-cover{background:var(--unf-cover,var(--unf-bg-base));inset:0;position:absolute}
 .unf-cover img{display:block;height:100%;object-fit:cover;width:100%}
-.unf-cover::after{background:rgb(0 0 0/.55);content:"";inset:0;position:absolute}
+.unf-cover::after{background:rgb(0 0 0/calc(.55*var(--unf-overlay)));content:"";inset:0;position:absolute}
 .unf-track{display:flex;height:var(--unf-height);position:relative}
 .unf-panel{flex:1 1 0;min-width:var(--unf-strip-min);overflow:hidden;position:relative;transition:flex-grow var(--unf-duration) var(--unf-ease),background .3s}
 .unf-panel+.unf-panel{border-left:1px solid rgb(255 255 255/.18)}
@@ -15,8 +15,8 @@
 .unf-media iframe{border:0;height:max(100cqh,56.25cqw);left:50%;opacity:0;pointer-events:none;position:absolute;top:50%;transform:translate(-50%,-50%);transition:opacity .6s ease;width:max(100cqw,177.78cqh)}
 .unf-media iframe.is-loaded{opacity:1}
 .unf-panel.is-active .unf-media img,.unf-panel.is-active .unf-media video{transform:scale(1)}
-.unf-media::after{background:linear-gradient(to top,rgb(0 0 0/.78),rgb(0 0 0/.12) 55%,rgb(0 0 0/.3));content:"";inset:0;position:absolute}
-.unf-panel:not(.is-active) .unf-media::after{background:rgb(0 0 0/.6)}
+.unf-media::after{background:linear-gradient(to top,rgb(0 0 0/calc(.78*var(--unf-overlay))),rgb(0 0 0/calc(.12*var(--unf-overlay))) 55%,rgb(0 0 0/calc(.3*var(--unf-overlay))));content:"";inset:0;position:absolute}
+.unf-panel:not(.is-active) .unf-media::after{background:rgb(0 0 0/calc(.6*var(--unf-overlay)))}
 .unf-tab{align-items:flex-start;background:none;border:0;color:inherit;cursor:pointer;display:flex;font:inherit;inset:0;justify-content:center;padding:2.5rem 0;position:absolute;z-index:1}
 .unf-tab:focus-visible{outline:3px solid var(--unf-accent);outline-offset:-6px}
 .unf-label{font-size:.75rem;font-weight:600;letter-spacing:.14em;opacity:1;text-transform:var(--unf-label-case);transition:opacity .3s;white-space:nowrap;writing-mode:vertical-rl}
@@ -34,7 +34,7 @@
 .unf-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .unf-close:focus-visible{outline:3px solid var(--unf-accent);outline-offset:2px}
 .unf--rest-mode .unf-panel.is-active .unf-close{display:block}
-.unf-content{bottom:0;left:0;opacity:0;padding:clamp(1.5rem,4vw,3.5rem);pointer-events:none;position:absolute;transform:translateY(1.5rem);transition:opacity .35s ease,transform .5s var(--unf-ease);width:min(42rem,80vw);z-index:2}
+.unf-content{bottom:0;left:0;opacity:0;padding:clamp(1.5rem,4vw,3.5rem);pointer-events:none;position:absolute;transform:translateY(1.5rem);transition:opacity .35s ease,transform .5s var(--unf-ease);width:min(42rem,calc(var(--unf-open)*100cqw - 1px),calc(100cqw - (var(--unf-count) - 1)*var(--unf-strip-min) - 1px));z-index:2}
 .unf-panel.is-active .unf-content{opacity:1;pointer-events:auto;transform:none;transition-delay:calc(var(--unf-duration)*.5)}
 .unf-kicker{font-size:.75rem;font-weight:600;letter-spacing:.14em;margin:0 0 .5rem;opacity:.8;text-transform:var(--unf-label-case)}
 .unf-title{font-family:var(--unf-title-font);font-size:clamp(2rem,5vw,4rem);font-weight:var(--unf-title-weight);letter-spacing:-.01em;line-height:1.05;margin:0 0 1rem}
@@ -60,6 +60,13 @@
 .unf-panel.is-sound .unf-ico-off{display:none}
 .unf-captions{background:rgb(0 0 0/.72);border-radius:.4rem;font-size:clamp(.95rem,1.4vw,1.15rem);left:50%;line-height:1.4;max-width:min(40rem,calc(100% - 8rem));padding:.45rem .8rem;pointer-events:none;position:absolute;text-align:center;top:1.25rem;transform:translateX(-50%);white-space:pre-line;width:max-content;z-index:4}
 .unf-captions[hidden]{display:none}
+.unf--content-bottom-center .unf-content,.unf--content-center .unf-content{left:50%;text-align:center}
+.unf--content-bottom-center .unf-content{transform:translate(-50%,1.5rem)}
+.unf--content-bottom-center .unf-panel.is-active .unf-content{transform:translate(-50%,0)}
+.unf--content-center .unf-content{bottom:auto;top:50%;transform:translate(-50%,calc(-50% + 1.5rem))}
+.unf--content-center .unf-panel.is-active .unf-content{transform:translate(-50%,-50%)}
+.unf--content-bottom-center .unf-text,.unf--content-center .unf-text{margin-left:auto;margin-right:auto}
+.unf--content-bottom-center .unf-actions,.unf--content-center .unf-actions{justify-content:center}
 .unf.is-mobile .unf-content{width:100%}
 .unf.is-mobile .unf-teaser{padding:1rem}
 .unf.is-mobile .unf-plus{margin-top:.6rem}
@@ -76,6 +83,8 @@
 .unf.is-mobile.unf--swipe .unf-panel{flex:0 0 88%;scroll-snap-align:center}
 .unf.is-mobile.unf--swipe .unf-tab,.unf.is-mobile.unf--swipe .unf-close{display:none}
 .unf.is-mobile.unf--swipe .unf-content{opacity:1;pointer-events:auto;transform:none}
+.unf.is-mobile.unf--content-bottom-center .unf-content,.unf.is-mobile.unf--content-center .unf-content{bottom:0;left:0;top:auto;transform:translateY(1.5rem)}
+.unf.is-mobile.unf--content-bottom-center .unf-panel.is-active .unf-content,.unf.is-mobile.unf--content-center .unf-panel.is-active .unf-content,.unf.is-mobile.unf--swipe.unf--content-bottom-center .unf-content,.unf.is-mobile.unf--swipe.unf--content-center .unf-content{transform:none}
 @keyframes unf-progress {
   from { width: 0; }
   to { width: 100%; }

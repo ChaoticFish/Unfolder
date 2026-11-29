@@ -10,6 +10,7 @@ namespace ChaoticFishDesign\Module\Unfolder\Site\Helper;
 
 \defined('_JEXEC') or die;
 
+use Joomla\CMS\Factory;
 use Joomla\CMS\Filter\InputFilter;
 use Joomla\CMS\HTML\HTMLHelper;
 use Joomla\CMS\Router\Route;
@@ -55,13 +56,20 @@ class UnfolderHelper
             return [];
         }
 
-        $panels = [];
+        $panels  = [];
+        $anchors = [];
 
         foreach ($rows as $row) {
             $panel = $this->buildPanel(new Registry($row));
 
             if ($panel !== null) {
-                $panels[] = $panel;
+                // Link names must be unique; later duplicates are dropped.
+                if ($panel['anchor'] !== '' && isset($anchors[$panel['anchor']])) {
+                    $panel['anchor'] = '';
+                }
+
+                $anchors[$panel['anchor']] = true;
+                $panels[]                  = $panel;
             }
 
             if (\count($panels) >= self::MAX_PANELS) {
@@ -94,7 +102,9 @@ class UnfolderHelper
             '--unf-height'       => $height,
             '--unf-label-case'   => $this->oneOf((string) $params->get('label_case', 'uppercase'), ['uppercase', 'none'], 'uppercase'),
             '--unf-mobile-open'  => $this->clamp((int) $params->get('mobile_open', 72), 40, 95) . 'svh',
+            '--unf-duration'     => ['snappy' => '.4s', 'normal' => '.6s', 'relaxed' => '.9s'][$this->oneOf((string) $params->get('speed', 'normal'), ['snappy', 'normal', 'relaxed'], 'normal')],
             '--unf-open'         => (string) ($this->clamp((int) $params->get('open_width', 70), 50, 85) / 100),
+            '--unf-overlay'      => (string) ($this->clamp((int) $params->get('overlay', 100), 0, 150) / 100),
             '--unf-radius'       => $this->clamp((int) $params->get('radius', 0), 0, 64) . 'px',
             '--unf-strip-min'    => $this->clamp((int) $params->get('strip_min', 56), 40, 120) . 'px',
             '--unf-text'         => $this->color((string) $params->get('text_color', ''), '#ffffff'),
@@ -108,25 +118,38 @@ class UnfolderHelper
         }
 
         $cover         = null;
+        $coverMobile   = null;
         $coverGradient = '';
 
         // Cover fallback order: cover image, cover gradient, first panel's image, first panel's gradient.
         if ($start === 'rest') {
             $cover         = $this->media((string) $params->get('cover', ''));
+            $coverMobile   = $this->media((string) $params->get('cover_mobile', ''));
             $coverGradient = $this->gradient($params, 'cover_');
+
+            if ($cover === null && $coverMobile !== null) {
+                $cover       = $coverMobile;
+                $coverMobile = null;
+            }
 
             if ($cover === null && $coverGradient === '') {
                 $cover         = $panels[0]['image'] ?? null;
+                $coverMobile   = $panels[0]['imageMobile'] ?? null;
                 $coverGradient = $cover === null ? (string) ($panels[0]['gradient'] ?? '') : '';
             }
         }
 
-        $suffix = trim(preg_replace('/[^A-Za-z0-9_\- ]/', '', (string) $params->get('moduleclass_sfx', '')));
+        $suffix   = trim(preg_replace('/[^A-Za-z0-9_\- ]/', '', (string) $params->get('moduleclass_sfx', '')));
+        $position = $this->oneOf((string) $params->get('content_position', 'bottom-left'), ['bottom-left', 'bottom-center', 'center'], 'bottom-left');
+
+        // Custom CSS comes from an admin-only field. Removing "<" means it can never close
+        // the <style> element and inject markup, whatever the author's Text Filter permissions.
+        $customCss = trim(str_replace('<', '', (string) $params->get('custom_css', '')));
 
         return [
             'id'         => 'unf' . (int) $module->id,
             'label'      => (string) $module->title,
-            'class'      => $suffix !== '' ? ' ' . $suffix : '',
+            'class'      => ($position !== 'bottom-left' ? ' unf--content-' . $position : '') . ($suffix !== '' ? ' ' . $suffix : ''),
             'start'      => $start,
             'active'     => $this->clamp((int) $params->get('active', 1), 1, $count) - 1,
             'trigger'    => $this->oneOf((string) $params->get('trigger', 'click'), ['click', 'hover'], 'click'),
@@ -136,6 +159,8 @@ class UnfolderHelper
             'heading'    => $this->oneOf((string) $params->get('heading', 'h2'), ['h1', 'h2', 'h3'], 'h2'),
             'cover'      => $cover,
             'coverGradient' => $coverGradient,
+            'coverMobile' => $coverMobile,
+            'customCss'  => $customCss,
             'coverPos'   => $this->oneOf((string) $params->get('cover_position', 'center'), self::POSITIONS, 'center'),
             'style'      => $style,
         ];
@@ -158,23 +183,68 @@ class UnfolderHelper
             return null;
         }
 
-        $image = $this->media((string) $p->get('image', ''));
-        $title = trim((string) $p->get('title', ''));
+        if (!$this->inSchedule((string) $p->get('publish_up', ''), (string) $p->get('publish_down', ''))) {
+            return null;
+        }
+
+        $image       = $this->media((string) $p->get('image', ''));
+        $imageMobile = $this->media((string) $p->get('image_mobile', ''));
+        $title       = trim((string) $p->get('title', ''));
+
+        // A mobile image on its own becomes the panel's only image.
+        if ($image === null && $imageMobile !== null) {
+            $image       = $imageMobile;
+            $imageMobile = null;
+        }
+
+        $anchor = trim(preg_replace('/[^a-z0-9]+/', '-', strtolower((string) $p->get('anchor', ''))), '-');
 
         $filter = InputFilter::getInstance(['a', 'b', 'br', 'em', 'i', 'strong'], ['href', 'rel', 'target']);
 
         return [
             'label'    => $label,
+            'anchor'   => substr($anchor, 0, 40),
             'kicker'   => trim((string) $p->get('kicker', '')),
             'title'    => $title !== '' ? $title : $label,
             'text'     => trim($filter->clean((string) $p->get('text', ''), 'html')),
             'image'    => $image,
+            'imageMobile' => $imageMobile,
             'alt'      => (int) $p->get('image_decorative', 0) ? '' : trim((string) $p->get('image_alt', '')),
             'position' => $this->oneOf((string) $p->get('image_position', 'center'), self::POSITIONS, 'center'),
             'gradient' => $this->gradient($p),
             'video'    => $this->video($p),
             'buttons'  => array_values(array_filter([$this->button($p, 1), $this->button($p, 2)])),
         ];
+    }
+
+    /**
+     * Dates are stored in UTC (the calendar fields use filter="user_utc").
+     * Unparseable values are ignored rather than hiding the panel.
+     */
+    private function inSchedule(string $up, string $down): bool
+    {
+        $now = Factory::getDate()->toUnix();
+
+        foreach ([[$up, 1], [$down, -1]] as [$value, $direction]) {
+            $value = trim($value);
+
+            if ($value === '' || str_starts_with($value, '0000-00-00')) {
+                continue;
+            }
+
+            try {
+                $time = Factory::getDate($value)->toUnix();
+            } catch (\Throwable $e) {
+                continue;
+            }
+
+            // Not started yet, or already ended.
+            if (($direction === 1 && $time > $now) || ($direction === -1 && $time <= $now)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

@@ -1,7 +1,7 @@
 # Unfolder
 
 **A lightweight hero accordion module for Joomla 5.4+ and Joomla 6.**
-By Chaotic Fish Design · Version 0.1.3 · GPL-2.0-or-later
+By Chaotic Fish Design · Version 0.1.4 · GPL-2.0-or-later
 
 Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover or click. Each panel can carry an image, a background video (media library file, direct URL, YouTube or Vimeo), a headline, short text and up to two buttons. It works with any template and does not rely on UIkit, Bootstrap, jQuery or any other framework.
 
@@ -19,16 +19,18 @@ Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover
 6. [Settings reference](#settings-reference)
 7. [Video sources](#video-sources)
 8. [Sound and captions](#sound-and-captions)
-9. [Accessibility](#accessibility)
-10. [Performance](#performance)
-11. [Theming](#theming)
-12. [Template overrides](#template-overrides)
-13. [Troubleshooting](#troubleshooting)
-14. [Compatibility notes](#compatibility-notes)
-15. [Roadmap](#roadmap)
-16. [File structure](#file-structure)
-17. [Changelog](#changelog)
-18. [License and credits](#license-and-credits)
+9. [Linking to a panel](#linking-to-a-panel)
+10. [Tracking panel opens](#tracking-panel-opens)
+11. [Accessibility](#accessibility)
+12. [Performance](#performance)
+13. [Theming](#theming)
+14. [Template overrides](#template-overrides)
+15. [Troubleshooting](#troubleshooting)
+16. [Compatibility notes](#compatibility-notes)
+17. [Roadmap](#roadmap)
+18. [File structure](#file-structure)
+19. [Changelog](#changelog)
+20. [License and credits](#license-and-credits)
 
 ---
 
@@ -43,6 +45,12 @@ Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover
 - **Gradient backgrounds** for any panel and for the cover: linear or radial, 2–3 colours, any angle. They fill panels that have no image and double as placeholders while images load.
 - **Background video** from the media library, a direct HTTPS file URL, YouTube or Vimeo, loaded only when its panel first opens.
 - **Optional sound and WebVTT captions** for media-library and direct-URL videos.
+- **Mobile images:** an optional portrait crop per panel (and for the cover) used below the mobile breakpoint.
+- **Scheduling:** show-from and show-until dates per panel, checked on the server.
+- **Image shading, text position and animation speed** controls.
+- **Links to a panel:** `page#stables` opens the panel named *stables*.
+- **Analytics hook:** `unfolder:open` and `unfolder:close` events for Matomo, GA or anything else.
+- **Custom CSS** field for per-module tweaks.
 - **Accessible by default:** real buttons, keyboard navigation, focus handling, reduced-motion support and a pause control for auto-rotation.
 - **Small:** about 2.4 KB of CSS and 2.6 KB of JavaScript, gzipped. Assets load once per page, however many Unfolder modules it has.
 - **Themeable** through CSS custom properties, and fully overridable from your template.
@@ -84,7 +92,7 @@ Then open `http://localhost:8000/unfolder-demo.html`. On macOS or Linux, use `py
 ## Installation
 
 1. In Joomla administrator go to **System → Install → Extensions**.
-2. Upload `mod_unfolder-0.1.3.zip`.
+2. Upload `mod_unfolder-0.1.4.zip`.
 3. Go to **Content → Site Modules → New → Unfolder**.
 
 The installer copies the module to `modules/mod_unfolder` and its assets to `media/mod_unfolder`.
@@ -105,11 +113,14 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 | Field | Notes |
 |---|---|
 | Show This Panel | Hide a panel without deleting it, e.g. for seasonal content. |
+| Show From / Show Until | Optional schedule. Leave empty for no limit. Checked on the server, so hidden panels never reach the page. If page caching is on, changes appear when the cache refreshes. |
 | Label | **Required.** The short name on the column and on the collapsed strip. Keep it to one or two words, especially with 6–7 panels. |
+| Link Name | Optional, e.g. `stables`. A link ending in `#stables` opens this panel (see [Linking to a panel](#linking-to-a-panel)). Letters, numbers and dashes; must be unique on the page. |
 | Kicker | Small line above the title, e.g. "Restaurant". |
 | Title | Headline shown when the panel is open. Defaults to the label. |
 | Text | Short supporting text. Allowed: bold, italic, links and line breaks; everything else is stripped. |
 | Image | Background image. It is also used as the video poster. |
+| Mobile Image | Optional portrait crop used below the mobile breakpoint. If the panel has no main image, the mobile image is used everywhere. |
 | Decorative Image / Alt Text | Mark the image as decorative when it adds no information; otherwise describe it. |
 | Image Focus Point | Which part of the image stays visible when it is cropped into a narrow strip or the open panel. |
 | Background Gradient | Linear or radial; start, end and optional middle colour; angle for linear (0 = bottom to top, 90 = left to right, 180 = top to bottom). Fills the panel when there is no image or video, and shows behind the image while it loads. |
@@ -127,6 +138,7 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 | Switching Between Panels | Click | How visitors move between panels once one is open. *Click* switches only when a strip is clicked; *Hover* switches as the mouse moves over a strip. Opening a panel from the equal columns is always a click, so the layout doesn't jump as the mouse passes over it. |
 | Auto-rotate (seconds) | 0 (off) | For *One panel open* only. Pauses on hover or focus, stops when a visitor clicks, and is disabled for visitors who prefer reduced motion. A pause/play button appears automatically. |
 | Cover Image / Cover Focus Point | — | For *All equal*. Spans all columns while nothing is open. |
+| Cover Image (Mobile) | — | Optional portrait cover used below the mobile breakpoint. |
 | Cover Gradient | Off | Same options as the panel gradient. If there is no cover image or cover gradient, the cover uses the first panel's image, then the first panel's gradient. |
 
 ### Appearance tab
@@ -135,6 +147,9 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 |---|---|---|
 | Open Panel Width | 70% | Share of the hero taken by the open panel. The closed strips split the rest equally. |
 | Minimum Strip Width | 56 px | Strips never get narrower than this; it takes priority over the open width. With 7 panels at 85%, for example, the open panel settles at about 72%. |
+| Image Shading | 100% | How dark the shading over images and videos is (0–150%). Lower it for dark images; raise it for bright ones so white text stays readable. |
+| Text Position | Bottom left | *Bottom left*, *Bottom centre* or *Centre*. On mobile, text always sits at the bottom. |
+| Animation Speed | Normal | *Snappy* (0.4 s), *Normal* (0.6 s) or *Relaxed* (0.9 s). |
 | Height | 88% | Percentage of the screen height (`svh`, which accounts for mobile browser toolbars). |
 | Maximum Height | 760 px | 0 means no cap. |
 | Accent Colour | #f2c14e | Buttons, focus rings and the rotation progress bar. |
@@ -155,6 +170,8 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 ### Advanced tab
 
 The standard Joomla **Layout** (for alternative layouts or overrides) and **Module Class**. The module class is added to the Unfolder element itself, so you can target one instance in CSS (see [Theming](#theming)).
+
+**Custom CSS** is loaded after the module's own styles, so it wins without `!important`. Target the module with `#unf` plus its module ID (e.g. `#unf87`) or with the Module Class. The `<` character is stripped from this field, so it can never close the style block and inject markup, whatever the editing user's Text Filter permissions.
 
 ## Video sources
 
@@ -208,6 +225,49 @@ The flowers open first.
 
 **Accessibility note:** once a video can be heard, speech in it should be captioned (WCAG 1.2.2). If a panel allows sound and the video contains speech, add a VTT file.
 
+## Linking to a panel
+
+Give a panel a **Link Name** (e.g. `stables`) and any link ending in `#stables` opens that panel, from another page, a menu item, or a button elsewhere on the same page:
+
+```html
+<a href="/about#stables">Meet the horses</a>
+```
+
+The panel also gets `id="stables"`, so the browser scrolls to the hero when the page loads. Opening a panel by clicking doesn't change the address bar, so there's no back-button clutter. Link names must be unique on the page; if two panels share one, only the first keeps it.
+
+## Tracking panel opens
+
+Unfolder doesn't include any tracking itself. Instead, it fires two browser events that your existing analytics can listen for:
+
+| Event | When |
+|---|---|
+| `unfolder:open` | A panel opens |
+| `unfolder:close` | A panel closes back to equal columns |
+
+Each event's `detail` holds `id` (the module element's ID, e.g. `unf87`), `index` (0-based), `label` (the panel label) and `source`, which says what triggered it: `click`, `hover`, `keyboard`, `auto` (rotation), `swipe`, `link` (a `#name` link) or `close`. The panel that is open when the page loads doesn't fire an event, so page views don't inflate the counts.
+
+Matomo, e.g. in a Custom module or your template's custom code:
+
+```html
+<script>
+document.addEventListener('unfolder:open', function (e) {
+  window._paq && _paq.push(['trackEvent', 'Unfolder', 'Open', e.detail.label]);
+});
+</script>
+```
+
+Google Analytics 4:
+
+```html
+<script>
+document.addEventListener('unfolder:open', function (e) {
+  window.gtag && gtag('event', 'unfolder_open', { panel: e.detail.label, source: e.detail.source });
+});
+</script>
+```
+
+To ignore auto-rotation, check `e.detail.source !== 'auto'`.
+
 ## Accessibility
 
 - **Keyboard and screen readers:**
@@ -245,6 +305,7 @@ Everything visual is a CSS custom property on the `.unf` element. The module set
 | `--unf-height` | `min(88svh,760px)` | Desktop height |
 | `--unf-open` | `.7` | Open panel share (0.5–0.85) |
 | `--unf-strip-min` | `3.5rem` | Minimum strip width |
+| `--unf-overlay` | `1` | Image shading multiplier (0–1.5) |
 | `--unf-duration` | `.6s` | Open/close speed |
 | `--unf-ease` | `cubic-bezier(.65,0,.35,1)` | Open/close easing |
 | `--unf-title-font` | `inherit` | Title font; inherits the site font by default |
@@ -279,6 +340,8 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 - **Joomla HTTP Headers:** *System - HTTP Headers* has Referrer-Policy set to `no-referrer` or `same-origin`. Change it to `strict-origin-when-cross-origin`.
 - **Meta tag:** a template or plugin adds `<meta name="referrer" content="no-referrer">`.
 - **Browser extensions:** a privacy extension or ad blocker is stripping referrers. Test in a private window.
+
+**A scheduled panel doesn't appear or disappear on time.** Dates are entered in your user timezone and stored in UTC. If Joomla's page cache or a host cache is on, the change appears when the cached page expires.
 
 **A Vimeo panel shows controls instead of a clean loop.** See *Vimeo background mode* under [Video sources](#video-sources).
 
@@ -318,7 +381,7 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 ## File structure
 
 ```
-mod_unfolder-0.1.3.zip
+mod_unfolder-0.1.4.zip
 ├── mod_unfolder.xml              Manifest
 ├── services/provider.php         Service provider
 ├── src/
@@ -338,6 +401,17 @@ mod_unfolder-0.1.3.zip
 ```
 
 ## Changelog
+
+### 0.1.4 (2026-09)
+- **Image Shading** slider (0–150%).
+- **Mobile Image** per panel and **Cover Image (Mobile)**, served below the mobile breakpoint via `<picture>`.
+- **Show From / Show Until** scheduling per panel, checked on the server.
+- **Text Position:** bottom left, bottom centre or centre.
+- **Link Name:** links ending in `#name` open that panel.
+- **Analytics events:** `unfolder:open` and `unfolder:close`, with the panel label and what triggered the change.
+- **Animation Speed:** snappy, normal or relaxed.
+- **Custom CSS** field (the `<` character is stripped for safety).
+- Fix: the open panel's text box could be wider than the panel at narrow open widths (e.g. 50%), clipping the right edge of the text. It now sizes to the panel's actual open width.
 
 ### 0.1.3 (2026-09)
 - **Gradient backgrounds** for panels and the cover: linear or radial, start/end colours plus an optional middle colour, and an angle. Colours are validated as hex values before output.

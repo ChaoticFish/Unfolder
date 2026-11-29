@@ -26,11 +26,27 @@ $wa = $app->getDocument()->getWebAssetManager();
 $wa->getRegistry()->addExtensionRegistryFile('mod_unfolder');
 $wa->useStyle('mod_unfolder.style')->useScript('mod_unfolder.script');
 
+if ($settings['customCss'] !== '') {
+    $wa->addInlineStyle($settings['customCss']);
+}
+
 $e = static fn ($value): string => htmlspecialchars((string) $value, ENT_QUOTES, 'UTF-8');
 
 $s    = $settings;
 $id   = $s['id'];
 $rest = $s['start'] === 'rest';
+
+// Portrait image below the mobile breakpoint, same width test as the JavaScript.
+$mobileQuery = '(max-width: ' . ($s['breakpoint'] - 0.02) . 'px)';
+$source      = static function (?array $img) use ($e, $mobileQuery): string {
+    if (!$img) {
+        return '';
+    }
+
+    $size = $img['width'] ? ' width="' . (int) $img['width'] . '" height="' . (int) $img['height'] . '"' : '';
+
+    return '<source media="' . $e($mobileQuery) . '" srcset="' . $e($img['url']) . '"' . $size . '>';
+};
 
 $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     . '<path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/>'
@@ -53,9 +69,11 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     <?php if ($rest && ($s['cover'] || $s['coverGradient'] !== '')) : ?>
         <div class="unf-cover" aria-hidden="true"<?php if ($s['coverGradient'] !== '') : ?> style="--unf-cover:<?php echo $e($s['coverGradient']); ?>"<?php endif; ?>>
             <?php if ($s['cover']) : ?>
+            <?php if ($s['coverMobile']) : ?><picture><?php echo $source($s['coverMobile']); ?><?php endif; ?>
             <img src="<?php echo $e($s['cover']['url']); ?>" alt="" decoding="async" fetchpriority="high"
                 <?php if ($s['cover']['width']) : ?>width="<?php echo (int) $s['cover']['width']; ?>" height="<?php echo (int) $s['cover']['height']; ?>"<?php endif; ?>
                 style="object-position:<?php echo $e($s['coverPos']); ?>">
+            <?php if ($s['coverMobile']) : ?></picture><?php endif; ?>
             <?php endif; ?>
         </div>
     <?php endif; ?>
@@ -69,13 +87,15 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
             $sound = $file && $video['sound'];
             $caps  = $file && $video['captions'] !== '';
             ?>
-            <div class="unf-panel<?php echo $open ? ' is-active' : ''; ?>"<?php if ($caps) : ?> data-unf-captions="<?php echo $e($video['captionsDisplay']); ?>"<?php endif; ?>>
+            <div class="unf-panel<?php echo $open ? ' is-active' : ''; ?>"<?php if ($p['anchor'] !== '') : ?> id="<?php echo $e($p['anchor']); ?>" data-unf-anchor="<?php echo $e($p['anchor']); ?>"<?php endif; ?><?php if ($caps) : ?> data-unf-captions="<?php echo $e($video['captionsDisplay']); ?>"<?php endif; ?>>
                 <div class="unf-media"<?php if ($p['gradient'] !== '') : ?> style="--unf-bg:<?php echo $e($p['gradient']); ?>"<?php endif; ?><?php if ($embed) : ?> data-unf-embed="<?php echo $e($video['kind']); ?>" data-unf-embed-id="<?php echo $e($video['id']); ?>"<?php if ($video['hash'] !== '') : ?> data-unf-embed-hash="<?php echo $e($video['hash']); ?>"<?php endif; ?><?php endif; ?>>
                     <?php if ($p['image']) : ?>
+                        <?php if ($p['imageMobile']) : ?><picture><?php echo $source($p['imageMobile']); ?><?php endif; ?>
                         <img src="<?php echo $e($p['image']['url']); ?>" alt="<?php echo $e($p['alt']); ?>" decoding="async"
                             <?php echo $open ? 'fetchpriority="high"' : 'loading="lazy"'; ?>
                             <?php if ($p['image']['width']) : ?>width="<?php echo (int) $p['image']['width']; ?>" height="<?php echo (int) $p['image']['height']; ?>"<?php endif; ?>
                             style="object-position:<?php echo $e($p['position']); ?>">
+                        <?php if ($p['imageMobile']) : ?></picture><?php endif; ?>
                     <?php endif; ?>
                     <?php if ($file) : ?>
                         <video muted loop playsinline preload="none" aria-hidden="true"<?php if ($p['image']) : ?> poster="<?php echo $e($p['image']['url']); ?>"<?php endif; ?>>

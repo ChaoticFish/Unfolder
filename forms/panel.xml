@@ -4,13 +4,17 @@
 		<option value="0">JNO</option>
 		<option value="1">JYES</option>
 	</field>
+	<field name="publish_up" type="calendar" showtime="true" filter="user_utc" translateformat="true" label="MOD_UNFOLDER_P_PUBLISH_UP_LABEL" description="MOD_UNFOLDER_P_SCHEDULE_DESC"/>
+	<field name="publish_down" type="calendar" showtime="true" filter="user_utc" translateformat="true" label="MOD_UNFOLDER_P_PUBLISH_DOWN_LABEL" description="MOD_UNFOLDER_P_SCHEDULE_DESC"/>
 	<field name="label" type="text" required="true" maxlength="40" label="MOD_UNFOLDER_P_LABEL_LABEL" description="MOD_UNFOLDER_P_LABEL_DESC"/>
+	<field name="anchor" type="text" maxlength="40" filter="cmd" label="MOD_UNFOLDER_P_ANCHOR_LABEL" description="MOD_UNFOLDER_P_ANCHOR_DESC"/>
 	<field name="kicker" type="text" maxlength="60" label="MOD_UNFOLDER_P_KICKER_LABEL"/>
 	<field name="title" type="text" label="MOD_UNFOLDER_P_TITLE_LABEL" description="MOD_UNFOLDER_P_TITLE_DESC"/>
 	<field name="text" type="textarea" rows="3" filter="safehtml" label="MOD_UNFOLDER_P_TEXT_LABEL" description="MOD_UNFOLDER_P_TEXT_DESC"/>
 
 	<field name="spacer_image" type="spacer" label="MOD_UNFOLDER_P_SPACER_IMAGE"/>
 	<field name="image" type="media" label="MOD_UNFOLDER_P_IMAGE_LABEL"/>
+	<field name="image_mobile" type="media" label="MOD_UNFOLDER_P_IMAGE_MOBILE_LABEL" description="MOD_UNFOLDER_P_IMAGE_MOBILE_DESC"/>
 	<field name="image_decorative" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_DECORATIVE_LABEL" description="MOD_UNFOLDER_P_DECORATIVE_DESC">
 		<option value="0">JNO</option>
 		<option value="1">JYES</option>
