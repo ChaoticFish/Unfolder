@@ -1,0 +1,592 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Unfolder demo · Chaotic Fish Design</title>
+<!-- Module CSS (identical to media/css/unfolder.css) -->
+<style>
+/*! Unfolder v1.0.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+.unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-overlay:1;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);container-type:inline-size;overflow:hidden;position:relative}
+.unf *,.unf *::before,.unf *::after{box-sizing:border-box}
+.unf-cover{background:var(--unf-cover,var(--unf-bg-base));inset:0;position:absolute}
+.unf-cover img{display:block;height:100%;object-fit:cover;width:100%}
+.unf-cover::after{background:rgb(0 0 0/calc(.55*var(--unf-overlay)));content:"";inset:0;position:absolute}
+.unf-track{display:flex;height:var(--unf-height);position:relative}
+.unf-panel{flex:1 1 0;min-width:var(--unf-strip-min);overflow:hidden;position:relative;transition:flex-grow var(--unf-duration) var(--unf-ease),background .3s}
+.unf-panel+.unf-panel{border-left:1px solid rgb(255 255 255/.18)}
+.unf-panel.is-active{flex-grow:var(--unf-grow)}
+.unf.is-rest .unf-panel:hover{background:rgb(255 255 255/.06)}
+.unf-media{background:var(--unf-bg,var(--unf-bg-base));container-type:size;inset:0;opacity:1;position:absolute;transition:opacity .45s ease}
+.unf.is-rest .unf-media{opacity:0}
+.unf-media img,.unf-media video{height:100%;left:0;object-fit:cover;position:absolute;top:0;transform:scale(1.08);transition:transform calc(var(--unf-duration)*2) var(--unf-ease);width:100%}
+.unf-media iframe{border:0;height:max(100cqh,56.25cqw);left:50%;opacity:0;pointer-events:none;position:absolute;top:50%;transform:translate(-50%,-50%);transition:opacity .6s ease;width:max(100cqw,177.78cqh)}
+.unf-media iframe.is-loaded{opacity:1}
+.unf-panel.is-active .unf-media img,.unf-panel.is-active .unf-media video{transform:scale(1)}
+.unf-media::after{background:linear-gradient(to top,rgb(0 0 0/calc(.78*var(--unf-overlay))),rgb(0 0 0/calc(.12*var(--unf-overlay))) 55%,rgb(0 0 0/calc(.3*var(--unf-overlay))));content:"";inset:0;position:absolute}
+.unf-panel:not(.is-active) .unf-media::after{background:rgb(0 0 0/calc(.6*var(--unf-overlay)))}
+.unf-tab{align-items:flex-start;background:none;border:0;color:inherit;cursor:pointer;display:flex;font:inherit;inset:0;justify-content:center;padding:2.5rem 0;position:absolute;z-index:1}
+.unf-tab:focus-visible{outline:3px solid var(--unf-accent);outline-offset:-6px}
+.unf-label{font-size:.75rem;font-weight:600;letter-spacing:.14em;opacity:1;text-transform:var(--unf-label-case);transition:opacity .3s;white-space:nowrap;writing-mode:vertical-rl}
+.unf-panel.is-active .unf-label,.unf.is-rest .unf-label{opacity:0}
+.unf-teaser{align-items:center;display:flex;flex-direction:column;inset:0;opacity:0;padding:3.25rem 1rem;pointer-events:none;position:absolute;text-align:center;transition:opacity .3s}
+.unf.is-rest .unf-teaser{opacity:1;transition-delay:calc(var(--unf-duration)*.4)}
+.unf-teaser-kicker{font-size:.75rem;font-weight:600;letter-spacing:.14em;opacity:.75;text-transform:var(--unf-label-case)}
+.unf-teaser-title{font-family:var(--unf-title-font);font-size:clamp(1.75rem,3vw,2.75rem);font-weight:var(--unf-title-weight);line-height:1.1;margin-top:auto}
+.unf-plus{border:1.5px solid currentColor;border-radius:50%;height:1.9rem;margin:1.1rem 0 auto;position:relative;transition:transform .3s var(--unf-ease);width:1.9rem}
+.unf-plus::before,.unf-plus::after{background:currentColor;content:"";height:1.5px;left:50%;position:absolute;top:50%;transform:translate(-50%,-50%);width:55%}
+.unf-plus::after{transform:translate(-50%,-50%) rotate(90deg)}
+.unf-panel:hover .unf-plus,.unf-tab:focus-visible .unf-plus{transform:rotate(90deg)}
+.unf-close{background:none;border:0;color:inherit;cursor:pointer;display:none;height:2.75rem;position:absolute;right:1rem;top:1rem;width:2.75rem;z-index:4}
+.unf-close::before,.unf-close::after{background:currentColor;content:"";height:1.5px;left:50%;position:absolute;top:50%;transform:translate(-50%,-50%) rotate(45deg);width:1.3rem}
+.unf-close::after{transform:translate(-50%,-50%) rotate(-45deg)}
+.unf-close:focus-visible{outline:3px solid var(--unf-accent);outline-offset:2px}
+.unf--rest-mode .unf-panel.is-active .unf-close{display:block}
+.unf-content{bottom:0;left:0;opacity:0;padding:clamp(1.5rem,4vw,3.5rem);pointer-events:none;position:absolute;transform:translateY(1.5rem);transition:opacity .35s ease,transform .5s var(--unf-ease);width:min(42rem,calc(var(--unf-open)*100cqw - 1px),calc(100cqw - (var(--unf-count) - 1)*var(--unf-strip-min) - 1px));z-index:2}
+.unf-panel.is-active .unf-content{opacity:1;pointer-events:auto;transform:none;transition-delay:calc(var(--unf-duration)*.5)}
+.unf-kicker{font-size:.75rem;font-weight:600;letter-spacing:.14em;margin:0 0 .5rem;opacity:.8;text-transform:var(--unf-label-case)}
+.unf-title{font-family:var(--unf-title-font);font-size:clamp(2rem,5vw,4rem);font-weight:var(--unf-title-weight);letter-spacing:-.01em;line-height:1.05;margin:0 0 1rem}
+.unf-text{font-size:clamp(1rem,1.4vw,1.15rem);line-height:1.6;margin:0 0 1.5rem;max-width:34rem;opacity:.92}
+.unf-actions{display:flex;flex-wrap:wrap;gap:.75rem}
+.unf-btn{background:var(--unf-accent);border:2px solid var(--unf-accent);border-radius:999px;color:#1a1a1a;display:inline-block;font-weight:600;padding:.7rem 1.4rem;text-decoration:none;transition:background .2s,color .2s}
+.unf-btn:hover{background:transparent;color:var(--unf-text)}
+.unf-btn:focus-visible{outline:3px solid var(--unf-text);outline-offset:3px}
+.unf-btn--ghost{background:transparent;border-color:currentColor;color:inherit}
+.unf-btn--ghost:hover{background:var(--unf-text);color:#1a1a1a}
+.unf-progress{background:var(--unf-accent);bottom:0;height:3px;left:0;position:absolute;width:0;z-index:3}
+.unf.is-playing .unf-panel.is-active .unf-progress{animation:unf-progress var(--unf-interval) linear forwards}
+.unf.is-hold .unf-progress{animation-play-state:paused}
+.unf-toggle{background:rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.45);border-radius:50%;color:inherit;cursor:pointer;font-size:.8rem;height:2.75rem;line-height:1;position:absolute;right:1rem;top:1rem;transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease;width:2.75rem;z-index:5}
+.unf-toggle[hidden]{display:none}
+.unf-toggle:focus-visible{outline:3px solid var(--unf-accent);outline-offset:2px}
+.unf-controls{bottom:1.25rem;display:none;gap:.5rem;position:absolute;right:1.25rem;z-index:4}
+.unf-panel.is-active .unf-controls{display:flex}
+.unf-playback,.unf-sound{align-items:center;background:rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.45);border-radius:50%;color:inherit;cursor:pointer;display:flex;height:2.75rem;justify-content:center;padding:0;transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease;width:2.75rem}
+.unf-playback:hover,.unf-sound:hover,.unf-toggle:hover{background:var(--unf-accent);border-color:var(--unf-accent);color:#1a1a1a;transform:scale(1.08)}
+.unf-playback:active,.unf-sound:active,.unf-toggle:active{transform:scale(.96)}
+.unf-panel.is-sound .unf-sound{border-color:var(--unf-accent);box-shadow:0 0 0 2px var(--unf-accent)}
+.unf-playback svg,.unf-sound svg{height:1.35rem;width:1.35rem}
+.unf-playback:focus-visible,.unf-sound:focus-visible{outline:3px solid var(--unf-accent);outline-offset:2px}
+.unf-ico-on,.unf-ico-play{display:none}
+.unf-panel.is-sound .unf-ico-on,.unf-panel.is-paused .unf-ico-play{display:inline}
+.unf-panel.is-sound .unf-ico-off,.unf-panel.is-paused .unf-ico-pause{display:none}
+.unf-captions{background:rgb(0 0 0/.72);border-radius:.4rem;font-size:clamp(.95rem,1.4vw,1.15rem);left:50%;line-height:1.4;max-width:min(40rem,calc(100% - 8rem));padding:.45rem .8rem;pointer-events:none;position:absolute;text-align:center;top:1.25rem;transform:translateX(-50%);white-space:pre-line;width:max-content;z-index:4}
+.unf-captions[hidden]{display:none}
+.unf--content-bottom-center .unf-content,.unf--content-center .unf-content{left:50%;text-align:center}
+.unf--content-bottom-center .unf-content{transform:translate(-50%,1.5rem)}
+.unf--content-bottom-center .unf-panel.is-active .unf-content{transform:translate(-50%,0)}
+.unf--content-center .unf-content{bottom:auto;top:50%;transform:translate(-50%,calc(-50% + 1.5rem))}
+.unf--content-center .unf-panel.is-active .unf-content{transform:translate(-50%,-50%)}
+.unf--content-bottom-center .unf-text,.unf--content-center .unf-text{margin-left:auto;margin-right:auto}
+.unf--content-bottom-center .unf-actions,.unf--content-center .unf-actions{justify-content:center}
+.unf.is-mobile .unf-content{width:100%}
+.unf.is-mobile .unf-teaser{padding:1rem}
+.unf.is-mobile .unf-plus{margin-top:.6rem}
+.unf.is-mobile.unf--stack .unf-track{flex-direction:column;height:auto}
+.unf.is-mobile.unf--stack .unf-panel{flex:none;height:var(--unf-tab);transition:height var(--unf-duration) var(--unf-ease),background .3s}
+.unf.is-mobile.unf--stack .unf-panel+.unf-panel{border-left:0;border-top:1px solid rgb(255 255 255/.18)}
+.unf.is-mobile.unf--stack .unf-panel.is-active{height:var(--unf-mobile-open)}
+.unf.is-mobile.unf--stack.is-rest .unf-panel{height:var(--unf-mobile-rest)}
+.unf.is-mobile.unf--stack .unf-tab{align-items:center;height:var(--unf-tab);inset:0 0 auto;justify-content:flex-start;padding:0 1.25rem}
+.unf.is-mobile.unf--stack.is-rest .unf-tab{height:100%}
+.unf.is-mobile.unf--stack .unf-label{writing-mode:horizontal-tb}
+.unf.is-mobile.unf--swipe .unf-track{height:var(--unf-mobile-open);overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.unf.is-mobile.unf--swipe .unf-track::-webkit-scrollbar{display:none}
+.unf.is-mobile.unf--swipe .unf-panel{flex:0 0 88%;scroll-snap-align:center}
+.unf.is-mobile.unf--swipe .unf-tab,.unf.is-mobile.unf--swipe .unf-close{display:none}
+.unf.is-mobile.unf--swipe .unf-content{opacity:1;pointer-events:auto;transform:none}
+.unf.is-mobile.unf--content-bottom-center .unf-content,.unf.is-mobile.unf--content-center .unf-content{bottom:0;left:0;top:auto;transform:translateY(1.5rem)}
+.unf.is-mobile.unf--content-bottom-center .unf-panel.is-active .unf-content,.unf.is-mobile.unf--content-center .unf-panel.is-active .unf-content,.unf.is-mobile.unf--swipe.unf--content-bottom-center .unf-content,.unf.is-mobile.unf--swipe.unf--content-center .unf-content{transform:none}
+@keyframes unf-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .unf-panel,.unf-content,.unf-label,.unf-teaser,.unf-plus,.unf-media,.unf-media img,.unf-media video,.unf-media iframe{transition:none!important}
+  .unf-media img,.unf-media video{transform:none!important}
+  .unf-playback,.unf-sound,.unf-toggle{transition:none!important}
+  .unf-playback:hover,.unf-sound:hover,.unf-toggle:hover,.unf-playback:active,.unf-sound:active,.unf-toggle:active{transform:none}
+}
+</style>
+<!-- Demo-only CSS -->
+<style>
+*,*::before,*::after{box-sizing:border-box}
+body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;line-height:1.6;margin:0}
+.demo-controls{align-items:center;background:#fff;border-bottom:1px solid #d6d3cc;display:flex;flex-wrap:wrap;font-size:.9rem;gap:.75rem 1.5rem;padding:.75rem 1.25rem}
+.demo-controls label{align-items:center;display:flex;gap:.5rem}
+.demo-controls select{font:inherit;padding:.25rem .4rem}
+.demo-note{margin:0 auto;max-width:44rem;padding:2.5rem 1.25rem}
+.demo-note code{background:#dedad1;border-radius:4px;padding:.1em .35em}
+.demo-log{background:#23262a;color:#cfe8d5;font-family:ui-monospace,monospace;font-size:.8rem;margin:0;padding:.5rem 1.25rem}
+</style>
+</head>
+<body>
+<div class="demo-controls">
+  <label>Starting state
+    <select id="c-start">
+      <option value="rest" selected>All equal (click to open)</option>
+      <option value="first">First panel open</option>
+    </select>
+  </label>
+  <label>Panels
+    <select id="c-count">
+      <option>1</option><option>2</option><option>3</option><option selected>4</option><option>5</option><option>6</option><option>7</option>
+    </select>
+  </label>
+  <label>Switching panels
+    <select id="c-trigger">
+      <option value="click" selected>Click</option>
+      <option value="hover">Hover</option>
+    </select>
+  </label>
+  <label>Mobile layout
+    <select id="c-mobile">
+      <option value="stack" selected>Stacked</option>
+      <option value="swipe">Swipe row</option>
+    </select>
+  </label>
+  <label>Open width <input type="range" id="c-open" min="50" max="85" step="5" value="70"> <output id="c-open-out">70%</output></label>
+  <label>Shading <input type="range" id="c-overlay" min="0" max="150" step="5" value="100"> <output id="c-overlay-out">100%</output></label>
+  <label>Text position
+    <select id="c-pos">
+      <option value="bottom-left" selected>Bottom left</option>
+      <option value="bottom-center">Bottom centre</option>
+      <option value="center">Centre</option>
+    </select>
+  </label>
+  <label>Speed
+    <select id="c-speed">
+      <option value="snappy">Snappy</option>
+      <option value="normal" selected>Normal</option>
+      <option value="relaxed">Relaxed</option>
+    </select>
+  </label>
+  <label><input type="checkbox" id="c-autoplay" checked> Auto-rotate (one-open mode only)</label>
+</div>
+
+<div id="demo"></div>
+<p class="demo-log" id="demo-log" aria-live="off">Analytics events: open or close a panel…</p>
+
+<div class="demo-note">
+  <p><strong>Unfolder v1.0.0 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
+  <p>Every video panel has a <strong>pause/play button</strong>. "Trails" is a local-style MP4 with <strong>sound and captions</strong>: open it and click the speaker button. "Kitchen" is YouTube, also with a sound button. "Stables" is Vimeo, which plays silently.</p>
+  <p><strong>YouTube needs a web server.</strong> Opened straight from your drive (file://), YouTube refuses to play (Error 153) because no referrer is sent. Run <code>py -m http.server 8000</code> in this folder and open <code>http://localhost:8000/unfolder-demo.html</code>.</p>
+  <p><strong>Link to a panel:</strong> <a href="#stables">#stables</a> or <a href="#night-sky">#night-sky</a> open that panel straight from a link. The dark bar under the hero shows the analytics event each open or close fires.</p>
+  <p>Resize below 768px to see the mobile layout. Escape closes an open panel in All-equal mode.</p>
+</div>
+
+<!-- Module JS (identical to media/js/unfolder.js) -->
+<script>
+/*! Unfolder v1.0.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+(() => {
+  "use strict";
+
+  const RM = matchMedia("(prefers-reduced-motion: reduce)");
+  const FINE = matchMedia("(hover: hover) and (pointer: fine)");
+
+  // Background embeds. IDs are validated again here before any iframe is built.
+  const EMBED = {
+    youtube: {
+      origin: "https://www.youtube-nocookie.com",
+      ok: (d) => /^[\w-]{6,20}$/.test(d.unfEmbedId),
+      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1${d.unfEmbedCc === "1" ? "&cc_load_policy=1" : ""}`,
+      play: (on) => ({ event: "command", func: on ? "playVideo" : "pauseVideo", args: [] }),
+      sound: (on) => ({ event: "command", func: on ? "unMute" : "mute", args: [] })
+    },
+    vimeo: {
+      origin: "https://player.vimeo.com",
+      ok: (d) => /^\d+$/.test(d.unfEmbedId) && (!d.unfEmbedHash || /^[a-f0-9]+$/i.test(d.unfEmbedHash)),
+      url: (d) => `https://player.vimeo.com/video/${d.unfEmbedId}?background=1&autoplay=1&loop=1&muted=1&dnt=1${d.unfEmbedHash ? "&h=" + d.unfEmbedHash : ""}`,
+      play: (on) => ({ method: on ? "play" : "pause" }),
+      sound: null // Vimeo's background mode is always muted.
+    }
+  };
+
+  const play = (v) => { const p = v.play(); if (p) p.catch(() => {}); };
+
+  function init(root) {
+    if (!root || root.dataset.unfReady) return;
+    root.dataset.unfReady = "1";
+
+    const track = root.querySelector(".unf-track");
+    if (!track) return;
+    const panels = [...track.children].filter((el) => el.classList.contains("unf-panel"));
+    if (!panels.length) return;
+
+    const tabs = panels.map((p) => p.querySelector(".unf-tab"));
+    const toggle = root.querySelector(".unf-toggle");
+    const text = (key, fallback) => root.dataset["unfL" + key] || fallback;
+    const trigger = root.dataset.unfTrigger === "hover" ? "hover" : "click";
+    const restMode = root.dataset.unfStart === "rest";
+    const mq = matchMedia(`(max-width: ${(parseInt(root.dataset.unfBreakpoint, 10) || 768) - 0.02}px)`);
+    const interval = panels.length > 1 && !restMode ? (parseInt(root.dataset.unfAutoplay, 10) || 0) : 0;
+    const wrap = (i) => (i + panels.length) % panels.length;
+    const isSwipe = () => mq.matches && root.classList.contains("unf--swipe");
+
+    let active = restMode ? -1 : Math.max(0, Math.min(parseInt(root.dataset.unfActive, 10) || 0, panels.length - 1));
+    let hoverTimer = 0;
+    let playing = false;
+
+    root.classList.add("unf--" + (root.dataset.unfMobile === "swipe" ? "swipe" : "stack"));
+    if (restMode) root.classList.add("unf--rest-mode");
+    root.style.setProperty("--unf-count", panels.length);
+    if (interval) root.style.setProperty("--unf-interval", interval + "ms");
+
+    /* ---------- Captions (local / direct-URL files) ---------- */
+
+    function renderCaptions(p) {
+      const box = p.querySelector(".unf-captions");
+      const v = p.querySelector("video");
+      if (!box || !v) return;
+      const tt = v.textTracks && v.textTracks[0];
+      const cues = tt && tt.activeCues ? [...tt.activeCues].map((c) => (c.text || "").replace(/<[^>]*>/g, "")).join("\n") : "";
+      const wanted = p.dataset.unfCaptions === "always" || p.classList.contains("is-sound");
+      box.textContent = cues;
+      box.hidden = !cues || !wanted || !p.classList.contains("is-active");
+    }
+
+    /* ---------- Embeds (YouTube / Vimeo) ---------- */
+
+    function embedOf(p) {
+      const m = p.querySelector(".unf-media");
+      const e = m && EMBED[m.dataset.unfEmbed];
+      return e && e.ok(m.dataset) ? { m, e } : null;
+    }
+
+    function post(x, msg) {
+      const f = x.m.querySelector("iframe");
+      if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify(msg), x.e.origin);
+    }
+
+    // Creates the iframe on first use. Returns true if it was just created (it autoplays itself).
+    function ensureIframe(x, p) {
+      if (x.m.querySelector("iframe")) return false;
+      const f = document.createElement("iframe");
+      f.src = x.e.url(x.m.dataset);
+      f.title = "";
+      f.tabIndex = -1;
+      f.setAttribute("aria-hidden", "true");
+      f.allow = "autoplay; fullscreen; picture-in-picture";
+      f.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube requires a referrer (Error 153 without it).
+      f.addEventListener("load", () => setTimeout(() => {
+        f.classList.add("is-loaded");
+        if (p.classList.contains("is-sound") && x.e.sound) post(x, x.e.sound(true)); // sound was requested before the player was ready
+      }, 700), { once: true });
+      x.m.appendChild(f);
+      return true;
+    }
+
+    /* ---------- Pause / play and sound controls ---------- */
+
+    const userPaused = (p) => p.dataset.unfUserPaused === "1";
+
+    function setPausedUI(p, paused) {
+      p.classList.toggle("is-paused", paused);
+      const b = p.querySelector(".unf-playback");
+      if (b) b.setAttribute("aria-label", paused ? text("PlayVideo", "Play video") : text("PauseVideo", "Pause video"));
+    }
+
+    function resume(p) {
+      delete p.dataset.unfUserPaused;
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      if (v) { loadVideo(p, v); play(v); }
+      else if (x && !ensureIframe(x, p)) post(x, x.e.play(true));
+      setPausedUI(p, false);
+    }
+
+    function pause(p, byUser) {
+      if (byUser) p.dataset.unfUserPaused = "1";
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      if (v) v.pause();
+      else if (x) post(x, x.e.play(false));
+      setPausedUI(p, true);
+    }
+
+    function setSound(p, on) {
+      const b = p.querySelector(".unf-sound");
+      if (!b) return;
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      p.classList.toggle("is-sound", on);
+      b.setAttribute("aria-label", on ? text("SoundOff", "Turn sound off") : text("SoundOn", "Turn sound on"));
+      if (v) v.muted = !on;
+      else if (x && x.e.sound) post(x, x.e.sound(on));
+      if (on) resume(p); // A click is a user gesture, so browsers allow unmuted playback.
+      renderCaptions(p);
+    }
+
+    function loadVideo(p, v) {
+      if (v.dataset.unfLoaded) return;
+      v.dataset.unfLoaded = "1";
+      const tr = v.querySelector("track[data-unf-src]");
+      if (tr) {
+        // Cross-origin caption files need CORS on both the VTT and the video.
+        try {
+          if (new URL(tr.dataset.unfSrc, location.href).origin !== location.origin) v.crossOrigin = "anonymous";
+        } catch (e) { /* ignore malformed URL */ }
+        tr.src = tr.dataset.unfSrc;
+        if (tr.track) {
+          tr.track.mode = "hidden"; // Load cues without the browser drawing them; we draw our own box.
+          tr.track.addEventListener("cuechange", () => renderCaptions(p));
+        }
+      }
+      v.addEventListener("play", () => setPausedUI(p, false));
+      v.addEventListener("pause", () => setPausedUI(p, true));
+      v.querySelectorAll("source[data-unf-src]").forEach((s) => { s.src = s.dataset.unfSrc; });
+      v.load();
+    }
+
+    /* ---------- Media per panel ---------- */
+
+    function media(p, on) {
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      if (!v && !x) return;
+
+      if (!on) {
+        pause(p, false);
+        setSound(p, false);
+        return;
+      }
+
+      // Autoplay unless the visitor paused this panel, or prefers reduced motion (then the play button starts it).
+      const go = !userPaused(p) && (!RM.matches || p.classList.contains("is-sound"));
+      if (v) {
+        loadVideo(p, v);
+        if (go) play(v);
+      } else if (go && !ensureIframe(x, p)) {
+        post(x, x.e.play(true));
+      }
+      setPausedUI(p, !go);
+      renderCaptions(p);
+    }
+
+    /* ---------- Events for analytics ----------
+       document.addEventListener("unfolder:open", (e) => console.log(e.detail));
+       detail = { id, index, label, source }  source: click | hover | keyboard | auto | swipe | link | close */
+    const emit = (name, i, source) => root.dispatchEvent(new CustomEvent("unfolder:" + name, {
+      bubbles: true,
+      detail: { id: root.id, index: i, label: tabs[i] ? tabs[i].getAttribute("aria-label") || "" : "", source }
+    }));
+
+    /* ---------- State ---------- */
+
+    function activate(i, focus, source) {
+      if (i >= 0) i = wrap(i);
+      const prev = active;
+      active = i;
+      const sw = isSwipe();
+      root.classList.toggle("is-rest", i < 0);
+      panels.forEach((p, n) => {
+        const on = n === i;
+        p.classList.toggle("is-active", on);
+        tabs[n].setAttribute("aria-expanded", String(on));
+        const c = p.querySelector(".unf-content");
+        if (c) c.inert = sw ? false : !on;
+        media(p, on);
+      });
+      if (focus && i >= 0) tabs[i].focus();
+      if (source && source !== "init" && i !== prev) {
+        if (i >= 0) emit("open", i, source);
+        else if (prev >= 0) emit("close", prev, source);
+      }
+    }
+
+    function close() {
+      if (active < 0) return;
+      const was = active;
+      activate(-1, false, "close");
+      tabs[was].focus();
+    }
+
+    function centre(i) {
+      const p = panels[i];
+      track.scrollTo({ left: p.offsetLeft - (track.clientWidth - p.clientWidth) / 2, behavior: RM.matches ? "auto" : "smooth" });
+    }
+
+    function setPlaying(on) {
+      const allowed = interval > 0 && !RM.matches;
+      playing = on && allowed;
+      root.classList.toggle("is-playing", playing);
+      if (toggle) {
+        toggle.hidden = !allowed;
+        toggle.setAttribute("aria-label", playing ? text("Pause", "Pause rotation") : text("Play", "Play rotation"));
+        toggle.textContent = playing ? "\u275A\u275A" : "\u25B6";
+      }
+    }
+
+    const hold = (on) => root.classList.toggle("is-hold", on);
+
+    /* ---------- Events ---------- */
+
+    panels.forEach((p, i) => {
+      tabs[i].addEventListener("click", () => { if (i !== active) activate(i, false, "click"); setPlaying(false); });
+
+      const x = p.querySelector(".unf-close");
+      if (x) x.addEventListener("click", close);
+
+      const sb = p.querySelector(".unf-sound");
+      if (sb) sb.addEventListener("click", () => { setSound(p, !p.classList.contains("is-sound")); setPlaying(false); });
+
+      const pb = p.querySelector(".unf-playback");
+      if (pb) pb.addEventListener("click", () => {
+        setPlaying(false);
+        if (p.classList.contains("is-paused")) resume(p);
+        else pause(p, true);
+      });
+
+      p.addEventListener("mouseenter", () => {
+        if (trigger !== "hover" || !FINE.matches || mq.matches || active < 0) return;
+        clearTimeout(hoverTimer);
+        hoverTimer = setTimeout(() => activate(i, false, "hover"), 120);
+      });
+      p.addEventListener("mouseleave", () => clearTimeout(hoverTimer));
+    });
+
+    track.addEventListener("keydown", (e) => {
+      const i = tabs.indexOf(e.target);
+      if (i < 0) return;
+      const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[e.key];
+      let n = null;
+      if (step) n = i + step;
+      else if (e.key === "Home") n = 0;
+      else if (e.key === "End") n = panels.length - 1;
+      if (n === null) return;
+      e.preventDefault();
+      setPlaying(false);
+      if (active < 0) tabs[wrap(n)].focus();
+      else activate(n, true, "keyboard");
+    });
+
+    root.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && restMode && active >= 0 && !isSwipe()) { e.preventDefault(); close(); }
+    });
+
+    track.addEventListener("animationend", (e) => {
+      if (!playing || active < 0 || !e.target.classList.contains("unf-progress")) return;
+      const n = wrap(active + 1);
+      activate(n, false, "auto");
+      if (isSwipe()) centre(n);
+    });
+
+    root.addEventListener("mouseenter", () => hold(true));
+    root.addEventListener("mouseleave", () => hold(root.contains(document.activeElement)));
+    root.addEventListener("focusin", () => hold(true));
+    root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) hold(root.matches(":hover")); });
+    document.addEventListener("visibilitychange", () => hold(document.hidden || root.matches(":hover")));
+    if (toggle) toggle.addEventListener("click", () => setPlaying(!playing));
+
+    if ("IntersectionObserver" in window) {
+      const io = new IntersectionObserver((entries) => {
+        if (!isSwipe()) return;
+        entries.forEach((en) => {
+          if (en.isIntersecting) {
+            const i = panels.indexOf(en.target);
+            if (i !== active) activate(i, false, "swipe");
+          }
+        });
+      }, { root: track, threshold: 0.6 });
+      panels.forEach((p) => io.observe(p));
+    }
+
+    function layout() {
+      root.classList.toggle("is-mobile", mq.matches);
+      if (isSwipe() && active < 0) active = 0;
+      activate(active, false, "init");
+      if (isSwipe()) centre(active);
+    }
+
+    /* ---------- Link to a panel: page.html#stables opens the panel named "stables" ---------- */
+
+    function fromHash() {
+      let name = "";
+      try { name = decodeURIComponent(location.hash.slice(1)); } catch (e) { return; }
+      if (!name) return;
+      const i = panels.findIndex((p) => p.dataset.unfAnchor === name);
+      if (i < 0) return;
+      setPlaying(false);
+      activate(i, false, "link");
+      if (isSwipe()) centre(i);
+    }
+
+    mq.addEventListener("change", layout);
+    RM.addEventListener("change", () => setPlaying(playing));
+    layout();
+    setPlaying(true);
+    fromHash();
+    window.addEventListener("hashchange", fromHash);
+  }
+
+  window.Unfolder = { init };
+  const boot = () => document.querySelectorAll(".unf").forEach(init);
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
+  else boot();
+})();
+</script>
+
+<!-- Demo-only JS: builds the same markup tmpl/default.php outputs -->
+<script>
+(()=>{
+const COVER="linear-gradient(110deg,#1c2630 0%,#34454d 40%,#5a4a38 75%,#2a2320 100%)";
+// Demo captions for the Trails video, built in the page so the demo stays a single file.
+const VTT=URL.createObjectURL(new Blob(["WEBVTT\n\n00:00.000 --> 00:02.500\nMorning on the east trail.\n\n00:02.500 --> 00:05.000\nThe flowers open first.\n"],{type:"text/vtt"}));
+const DATA=[
+  {label:"The lodge",kicker:"Blue Ridge valley",title:"A quiet place above the river",text:"Twelve rooms, one long porch, and nothing scheduled before breakfast.",btn:"Book a room",bg:"linear-gradient(160deg,#1f3a4a,#3e7383 55%,#9fc6c1)"},
+  {label:"Trails",kicker:"Out the back door",title:"Forty miles of marked trail",text:"Ridge loops, creek walks, and one climb worth the early start.",btn:"See trail maps",bg:"linear-gradient(160deg,#2c3a1f,#5c7a3a 55%,#c2d49a)",video:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",sound:true,captions:VTT},
+  {label:"Kitchen",kicker:"Farm to table",title:"Dinner from down the road",text:"The menu changes with whatever the neighbours are harvesting this week.",btn:"View the menu",bg:"linear-gradient(160deg,#43261d,#8e4f3a 55%,#e0a57e)",embed:{provider:"youtube",id:"aqz-KE-bpKQ"},sound:true},
+  {label:"Stables",kicker:"Rides for all levels",title:"Meet the horses",text:"Guided rides leave twice a day. No experience needed, boots provided.",btn:"Reserve a ride",bg:"linear-gradient(160deg,#3a2f22,#7a6444 55%,#d3bf93)",embed:{provider:"vimeo",id:"1084537"}},
+  {label:"Night sky",kicker:"Dark-sky site",title:"More stars than you remember",text:"No streetlights for eleven miles. The telescope is on the east lawn.",btn:"Plan a visit",bg:"linear-gradient(160deg,#0e1330,#2a3570 55%,#7b86c9)"},
+  {label:"River",kicker:"Below the porch",title:"Cold water, warm rocks",text:"Two swimming holes and a rope swing that has outlasted three owners.",btn:"Find the path",bg:"linear-gradient(160deg,#0f3036,#1f6b73 55%,#8fd1cf)"},
+  {label:"Library",kicker:"Rainy-day plan",title:"Four hundred books, one fireplace",text:"Borrow anything. Leave a note in the margin if you liked it.",btn:"Browse the shelves",bg:"linear-gradient(160deg,#2b1d2e,#624468 55%,#c7a3c9)"}
+];
+const ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="unf-ico-on" d="M16 8.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="unf-ico-off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="unf-ico-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/><path class="unf-ico-play" d="M8 5v14l11-7z" fill="currentColor"/></svg>';
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+// Mirrors tmpl/default.php so the demo behaves exactly like the installed module.
+function build(o){
+  const id="unf1",rest=o.start==="rest";
+  const panels=DATA.slice(0,o.count).map((d,i)=>{
+    const h=i===0?"h1":"h2",open=!rest&&i===0,slug=d.label.toLowerCase().replace(/[^a-z0-9]+/g,"-");
+    const embed=d.embed?` data-unf-embed="${d.embed.provider}" data-unf-embed-id="${esc(d.embed.id)}"`:"";
+    const track=d.captions?`<track kind="captions" data-unf-src="${esc(d.captions)}" srclang="en" label="Captions">`:"";
+    const video=d.video?`<video muted loop playsinline preload="none" aria-hidden="true"><source data-unf-src="${esc(d.video)}" type="video/mp4">${track}</video>`:"";
+    return `<div class="unf-panel${open?" is-active":""}" id="${slug}" data-unf-anchor="${slug}"${d.captions?' data-unf-captions="sound"':""}>
+      <div class="unf-media" style="--unf-bg:${d.bg}"${embed}>${video}</div>
+      <button class="unf-tab" type="button" id="${id}-t${i}" aria-controls="${id}-c${i}" aria-expanded="${open}" aria-label="${esc(d.label)}">
+        <span class="unf-label">${esc(d.label)}</span>
+        <span class="unf-teaser"><span class="unf-teaser-kicker">${esc(d.kicker)}</span><span class="unf-teaser-title">${esc(d.label)}</span><span class="unf-plus" aria-hidden="true"></span></span>
+      </button>
+      ${rest?`<button class="unf-close" type="button" aria-label="Close ${esc(d.label)}"></button>`:""}
+      ${d.video||d.embed?`<div class="unf-controls"><button class="unf-playback" type="button" aria-label="Pause video">${PLAY}</button>${d.sound?`<button class="unf-sound" type="button" aria-label="Turn sound on">${ICON}</button>`:""}</div>`:""}
+      ${d.captions?'<div class="unf-captions" aria-hidden="true" hidden></div>':""}
+      <div class="unf-content" id="${id}-c${i}" role="region" aria-labelledby="${id}-t${i}">
+        <p class="unf-kicker">${esc(d.kicker)}</p>
+        <${h} class="unf-title">${esc(d.title)}</${h}>
+        <p class="unf-text">${esc(d.text)}</p>
+        <div class="unf-actions"><a class="unf-btn" href="#">${esc(d.btn)}</a><a class="unf-btn unf-btn--ghost" href="#">Learn more</a></div>
+      </div>
+      <span class="unf-progress" aria-hidden="true"></span>
+    </div>`;
+  }).join("");
+  return `<section class="unf${o.pos!=="bottom-left"?" unf--content-"+o.pos:""}" aria-label="Featured" data-unf-start="${o.start}" data-unf-trigger="${o.trigger}" data-unf-mobile="${o.mobile}" data-unf-breakpoint="768" data-unf-autoplay="${o.autoplay?6000:0}" data-unf-active="0" style="--unf-cover:${COVER};--unf-open:${o.open/100};--unf-overlay:${o.overlay/100};--unf-duration:${{snappy:".4s",normal:".6s",relaxed:".9s"}[o.speed]}">
+    ${rest?'<div class="unf-cover" aria-hidden="true"></div>':""}
+    <div class="unf-track">${panels}</div>
+    <button class="unf-toggle" type="button" hidden></button>
+  </section>`;
+}
+const q=s=>document.querySelector(s),host=q("#demo");
+function render(){
+  host.innerHTML=build({start:q("#c-start").value,count:+q("#c-count").value,trigger:q("#c-trigger").value,mobile:q("#c-mobile").value,autoplay:q("#c-autoplay").checked,open:+q("#c-open").value,overlay:+q("#c-overlay").value,pos:q("#c-pos").value,speed:q("#c-speed").value});
+  q("#c-open-out").textContent=q("#c-open").value+"%";
+  q("#c-overlay-out").textContent=q("#c-overlay").value+"%";
+  Unfolder.init(host.querySelector(".unf"));
+}
+["open","close"].forEach(n=>document.addEventListener("unfolder:"+n,e=>{q("#demo-log").textContent=`Analytics event: unfolder:${n} → "${e.detail.label}" (source: ${e.detail.source})`;}));
+document.querySelectorAll(".demo-controls select,.demo-controls input").forEach(el=>el.addEventListener(el.type==="range"?"input":"change",render));
+render();
+})();
+</script>
+</body>
+</html>
