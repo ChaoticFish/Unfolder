@@ -1,4 +1,4 @@
-/*! Unfolder v1.0.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v1.0.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 .unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-overlay:1;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);container-type:inline-size;overflow:hidden;position:relative}
 .unf *,.unf *::before,.unf *::after{box-sizing:border-box}
 .unf-cover{background:var(--unf-cover,var(--unf-bg-base));inset:0;position:absolute}
@@ -23,7 +23,7 @@
 .unf-panel.is-active .unf-label,.unf.is-rest .unf-label{opacity:0}
 .unf-teaser{align-items:center;display:flex;flex-direction:column;inset:0;opacity:0;padding:3.25rem 1rem;pointer-events:none;position:absolute;text-align:center;transition:opacity .3s}
 .unf.is-rest .unf-teaser{opacity:1;transition-delay:calc(var(--unf-duration)*.4)}
-.unf-teaser-kicker{font-size:.75rem;font-weight:600;letter-spacing:.14em;opacity:.75;text-transform:var(--unf-label-case)}
+.unf-teaser-kicker{font-size:.75rem;font-weight:600;left:1rem;letter-spacing:.14em;opacity:.75;position:absolute;right:1rem;text-transform:var(--unf-label-case);top:3.25rem}
 .unf-teaser-title{font-family:var(--unf-title-font);font-size:clamp(1.75rem,3vw,2.75rem);font-weight:var(--unf-title-weight);line-height:1.1;margin-top:auto}
 .unf-plus{border:1.5px solid currentColor;border-radius:50%;height:1.9rem;margin:1.1rem 0 auto;position:relative;transition:transform .3s var(--unf-ease);width:1.9rem}
 .unf-plus::before,.unf-plus::after{background:currentColor;content:"";height:1.5px;left:50%;position:absolute;top:50%;transform:translate(-50%,-50%);width:55%}
@@ -73,6 +73,7 @@
 .unf--content-bottom-center .unf-actions,.unf--content-center .unf-actions{justify-content:center}
 .unf.is-mobile .unf-content{width:100%}
 .unf.is-mobile .unf-teaser{padding:1rem}
+.unf.is-mobile .unf-teaser-kicker{position:static}
 .unf.is-mobile .unf-plus{margin-top:.6rem}
 .unf.is-mobile.unf--stack .unf-track{flex-direction:column;height:auto}
 .unf.is-mobile.unf--stack .unf-panel{flex:none;height:var(--unf-tab);transition:height var(--unf-duration) var(--unf-ease),background .3s}

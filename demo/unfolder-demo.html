@@ -6,7 +6,7 @@
 <title>Unfolder demo · Chaotic Fish Design</title>
 <!-- Module CSS (identical to media/css/unfolder.css) -->
 <style>
-/*! Unfolder v1.0.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v1.0.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 .unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-overlay:1;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);container-type:inline-size;overflow:hidden;position:relative}
 .unf *,.unf *::before,.unf *::after{box-sizing:border-box}
 .unf-cover{background:var(--unf-cover,var(--unf-bg-base));inset:0;position:absolute}
@@ -31,7 +31,7 @@
 .unf-panel.is-active .unf-label,.unf.is-rest .unf-label{opacity:0}
 .unf-teaser{align-items:center;display:flex;flex-direction:column;inset:0;opacity:0;padding:3.25rem 1rem;pointer-events:none;position:absolute;text-align:center;transition:opacity .3s}
 .unf.is-rest .unf-teaser{opacity:1;transition-delay:calc(var(--unf-duration)*.4)}
-.unf-teaser-kicker{font-size:.75rem;font-weight:600;letter-spacing:.14em;opacity:.75;text-transform:var(--unf-label-case)}
+.unf-teaser-kicker{font-size:.75rem;font-weight:600;left:1rem;letter-spacing:.14em;opacity:.75;position:absolute;right:1rem;text-transform:var(--unf-label-case);top:3.25rem}
 .unf-teaser-title{font-family:var(--unf-title-font);font-size:clamp(1.75rem,3vw,2.75rem);font-weight:var(--unf-title-weight);line-height:1.1;margin-top:auto}
 .unf-plus{border:1.5px solid currentColor;border-radius:50%;height:1.9rem;margin:1.1rem 0 auto;position:relative;transition:transform .3s var(--unf-ease);width:1.9rem}
 .unf-plus::before,.unf-plus::after{background:currentColor;content:"";height:1.5px;left:50%;position:absolute;top:50%;transform:translate(-50%,-50%);width:55%}
@@ -81,6 +81,7 @@
 .unf--content-bottom-center .unf-actions,.unf--content-center .unf-actions{justify-content:center}
 .unf.is-mobile .unf-content{width:100%}
 .unf.is-mobile .unf-teaser{padding:1rem}
+.unf.is-mobile .unf-teaser-kicker{position:static}
 .unf.is-mobile .unf-plus{margin-top:.6rem}
 .unf.is-mobile.unf--stack .unf-track{flex-direction:column;height:auto}
 .unf.is-mobile.unf--stack .unf-panel{flex:none;height:var(--unf-tab);transition:height var(--unf-duration) var(--unf-ease),background .3s}
@@ -168,16 +169,23 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 <p class="demo-log" id="demo-log" aria-live="off">Analytics events: open or close a panel…</p>
 
 <div class="demo-note">
-  <p><strong>Unfolder v1.0.0 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
-  <p>Every video panel has a <strong>pause/play button</strong>. "Trails" is a local-style MP4 with <strong>sound and captions</strong>: open it and click the speaker button. "Kitchen" is YouTube, also with a sound button. "Stables" is Vimeo, which plays silently.</p>
+  <p><strong>Unfolder v1.0.1 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
+  <p>The demo is a made-up open-air film night. Each of the first four panels shows a different option:</p>
+  <ul>
+    <li><strong>Meadow:</strong> no video, just a radial gradient background.</li>
+    <li><strong>Garden:</strong> a direct MP4 file with WebVTT captions set to <em>Always</em>.</li>
+    <li><strong>Film:</strong> YouTube with <strong>Allow Sound</strong>, so it gets a speaker button.</li>
+    <li><strong>Cast:</strong> Vimeo, which always plays silently.</li>
+  </ul>
+  <p>Every video panel has a <strong>pause/play button</strong>. Panels five to seven use linear and radial gradients; set Panels to 7 to see them all.</p>
   <p><strong>YouTube needs a web server.</strong> Opened straight from your drive (file://), YouTube refuses to play (Error 153) because no referrer is sent. Run <code>py -m http.server 8000</code> in this folder and open <code>http://localhost:8000/unfolder-demo.html</code>.</p>
-  <p><strong>Link to a panel:</strong> <a href="#stables">#stables</a> or <a href="#night-sky">#night-sky</a> open that panel straight from a link. The dark bar under the hero shows the analytics event each open or close fires.</p>
-  <p>Resize below 768px to see the mobile layout. Escape closes an open panel in All-equal mode.</p>
+  <p><strong>Link to a panel:</strong> <a href="#film">#film</a> or <a href="#stars">#stars</a> open that panel straight from a link. The dark bar under the hero shows the analytics event each open or close fires.</p>
+  <p>Resize below 768px to see the mobile layout. The Film and Cast panels embed <em>Big Buck Bunny</em> (© 2008 Blender Foundation, www.bigbuckbunny.org, CC BY 3.0); the Garden clip is a CC0 sample from MDN. Escape closes an open panel in All-equal mode.</p>
 </div>
 
 <!-- Module JS (identical to media/js/unfolder.js) -->
 <script>
-/*! Unfolder v1.0.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v1.0.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
@@ -529,17 +537,18 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 <!-- Demo-only JS: builds the same markup tmpl/default.php outputs -->
 <script>
 (()=>{
-const COVER="linear-gradient(110deg,#1c2630 0%,#34454d 40%,#5a4a38 75%,#2a2320 100%)";
-// Demo captions for the Trails video, built in the page so the demo stays a single file.
-const VTT=URL.createObjectURL(new Blob(["WEBVTT\n\n00:00.000 --> 00:02.500\nMorning on the east trail.\n\n00:02.500 --> 00:05.000\nThe flowers open first.\n"],{type:"text/vtt"}));
+const COVER="linear-gradient(170deg,#1b1f3b 0%,#3a3561 35%,#8a5a6b 65%,#d9905e 100%)";
+// Demo captions for the Garden video, built in the page so the demo stays a single file.
+const VTT=URL.createObjectURL(new Blob(["WEBVTT\n\n00:00.000 --> 00:02.500\nWelcome to the garden.\n\n00:02.500 --> 00:05.000\nThe gates open at seven.\n"],{type:"text/vtt"}));
+// One panel per option worth showing: file video + captions, YouTube + sound, Vimeo (silent), linear and radial gradients.
 const DATA=[
-  {label:"The lodge",kicker:"Blue Ridge valley",title:"A quiet place above the river",text:"Twelve rooms, one long porch, and nothing scheduled before breakfast.",btn:"Book a room",bg:"linear-gradient(160deg,#1f3a4a,#3e7383 55%,#9fc6c1)"},
-  {label:"Trails",kicker:"Out the back door",title:"Forty miles of marked trail",text:"Ridge loops, creek walks, and one climb worth the early start.",btn:"See trail maps",bg:"linear-gradient(160deg,#2c3a1f,#5c7a3a 55%,#c2d49a)",video:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",sound:true,captions:VTT},
-  {label:"Kitchen",kicker:"Farm to table",title:"Dinner from down the road",text:"The menu changes with whatever the neighbours are harvesting this week.",btn:"View the menu",bg:"linear-gradient(160deg,#43261d,#8e4f3a 55%,#e0a57e)",embed:{provider:"youtube",id:"aqz-KE-bpKQ"},sound:true},
-  {label:"Stables",kicker:"Rides for all levels",title:"Meet the horses",text:"Guided rides leave twice a day. No experience needed, boots provided.",btn:"Reserve a ride",bg:"linear-gradient(160deg,#3a2f22,#7a6444 55%,#d3bf93)",embed:{provider:"vimeo",id:"1084537"}},
-  {label:"Night sky",kicker:"Dark-sky site",title:"More stars than you remember",text:"No streetlights for eleven miles. The telescope is on the east lawn.",btn:"Plan a visit",bg:"linear-gradient(160deg,#0e1330,#2a3570 55%,#7b86c9)"},
-  {label:"River",kicker:"Below the porch",title:"Cold water, warm rocks",text:"Two swimming holes and a rope swing that has outlasted three owners.",btn:"Find the path",bg:"linear-gradient(160deg,#0f3036,#1f6b73 55%,#8fd1cf)"},
-  {label:"Library",kicker:"Rainy-day plan",title:"Four hundred books, one fireplace",text:"Borrow anything. Leave a note in the margin if you liked it.",btn:"Browse the shelves",bg:"linear-gradient(160deg,#2b1d2e,#624468 55%,#c7a3c9)"}
+  {label:"Meadow",kicker:"Friday nights",title:"Meadow Nights",text:"A big screen, a field of blankets and a sky that does most of the work. Every Friday, once the sun gives up.",btn:"Get tickets",btn2:"What's on",bg:"radial-gradient(circle at center,#5d7a3e,#2f4a2a 55%,#121f17)"},
+  {label:"Garden",kicker:"Before the film",title:"Wander the garden",text:"The gates open at seven. Walk the flower beds while the light is still good. Captions on this clip are set to always show.",btn:"Garden map",btn2:"Learn more",bg:"linear-gradient(160deg,#2c3a1f,#5c7a3a 55%,#c2d49a)",video:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",captions:VTT,capDisplay:"always"},
+  {label:"Film",kicker:"Now showing",title:"Big Buck Bunny",text:"Blender's 2008 open movie: a gentle giant of a rabbit, three rodents who pick the wrong fight, and ten minutes of well-earned revenge. No dialogue, so turn the sound up for the score.",btn:"Book a blanket",btn2:"About the film",bg:"linear-gradient(160deg,#1f3a4a,#3e7383 55%,#9fc6c1)",embed:{provider:"youtube",id:"aqz-KE-bpKQ"},sound:true},
+  {label:"Cast",kicker:"Meet the meadow",title:"One bunny, three troublemakers",text:"Frank the flying squirrel, Rinky the red squirrel and Gimera the chinchilla bully the wrong neighbour. Same film, playing silently here as a Vimeo background loop.",btn:"Character notes",btn2:"Learn more",bg:"linear-gradient(160deg,#3a2f22,#7a6444 55%,#d3bf93)",embed:{provider:"vimeo",id:"1084537"}},
+  {label:"Stars",kicker:"After the credits",title:"Lights out, eyes up",text:"The projector goes dark at ten and the telescope comes out. No streetlights for miles.",btn:"Star chart",btn2:"Learn more",bg:"radial-gradient(circle at center,#2a3570,#141a3d 55%,#07091c)"},
+  {label:"Picnic",kicker:"Bring your own",title:"Pack a basket",text:"Blankets, baskets and folding chairs welcome. Carrots strongly encouraged.",btn:"What to bring",btn2:"Learn more",bg:"linear-gradient(200deg,#43261d,#8e4f3a 55%,#e0a57e)"},
+  {label:"Map",kicker:"Getting here",title:"Follow the lanterns",text:"Park by the barn and follow the lanterns down the hill. The field is a short walk on grass, so bring sensible shoes.",btn:"Map and parking",btn2:"Learn more",bg:"linear-gradient(120deg,#2b1d2e,#624468 55%,#c7a3c9)"}
 ];
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="unf-ico-on" d="M16 8.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="unf-ico-off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
 const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="unf-ico-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/><path class="unf-ico-play" d="M8 5v14l11-7z" fill="currentColor"/></svg>';
@@ -552,7 +561,7 @@ function build(o){
     const embed=d.embed?` data-unf-embed="${d.embed.provider}" data-unf-embed-id="${esc(d.embed.id)}"`:"";
     const track=d.captions?`<track kind="captions" data-unf-src="${esc(d.captions)}" srclang="en" label="Captions">`:"";
     const video=d.video?`<video muted loop playsinline preload="none" aria-hidden="true"><source data-unf-src="${esc(d.video)}" type="video/mp4">${track}</video>`:"";
-    return `<div class="unf-panel${open?" is-active":""}" id="${slug}" data-unf-anchor="${slug}"${d.captions?' data-unf-captions="sound"':""}>
+    return `<div class="unf-panel${open?" is-active":""}" id="${slug}" data-unf-anchor="${slug}"${d.captions?` data-unf-captions="${d.capDisplay||"sound"}"`:""}>
       <div class="unf-media" style="--unf-bg:${d.bg}"${embed}>${video}</div>
       <button class="unf-tab" type="button" id="${id}-t${i}" aria-controls="${id}-c${i}" aria-expanded="${open}" aria-label="${esc(d.label)}">
         <span class="unf-label">${esc(d.label)}</span>
@@ -565,12 +574,12 @@ function build(o){
         <p class="unf-kicker">${esc(d.kicker)}</p>
         <${h} class="unf-title">${esc(d.title)}</${h}>
         <p class="unf-text">${esc(d.text)}</p>
-        <div class="unf-actions"><a class="unf-btn" href="#">${esc(d.btn)}</a><a class="unf-btn unf-btn--ghost" href="#">Learn more</a></div>
+        <div class="unf-actions"><a class="unf-btn" href="#">${esc(d.btn)}</a><a class="unf-btn unf-btn--ghost" href="#">${esc(d.btn2||"Learn more")}</a></div>
       </div>
       <span class="unf-progress" aria-hidden="true"></span>
     </div>`;
   }).join("");
-  return `<section class="unf${o.pos!=="bottom-left"?" unf--content-"+o.pos:""}" aria-label="Featured" data-unf-start="${o.start}" data-unf-trigger="${o.trigger}" data-unf-mobile="${o.mobile}" data-unf-breakpoint="768" data-unf-autoplay="${o.autoplay?6000:0}" data-unf-active="0" style="--unf-cover:${COVER};--unf-open:${o.open/100};--unf-overlay:${o.overlay/100};--unf-duration:${{snappy:".4s",normal:".6s",relaxed:".9s"}[o.speed]}">
+  return `<section class="unf${o.pos!=="bottom-left"?" unf--content-"+o.pos:""}" aria-label="Meadow Nights" data-unf-start="${o.start}" data-unf-trigger="${o.trigger}" data-unf-mobile="${o.mobile}" data-unf-breakpoint="768" data-unf-autoplay="${o.autoplay?6000:0}" data-unf-active="0" style="--unf-cover:${COVER};--unf-open:${o.open/100};--unf-overlay:${o.overlay/100};--unf-duration:${{snappy:".4s",normal:".6s",relaxed:".9s"}[o.speed]}">
     ${rest?'<div class="unf-cover" aria-hidden="true"></div>':""}
     <div class="unf-track">${panels}</div>
     <button class="unf-toggle" type="button" hidden></button>

@@ -56,11 +56,14 @@ class UnfolderrangeField extends RangeField
         // Collapsible panel rows. Enhances Joomla's own repeatable subform rather than replacing its layout.
         $wa->addInlineStyle(
             '.unf-admin-bar{display:flex;gap:.5rem;margin:0 0 1rem}'
-            . '.unf-admin-head{border:0;border-bottom:1px solid rgba(128,128,128,.35);display:block;font-weight:600;margin:0 0 .75rem;padding:.4rem 0;text-align:start;text-decoration:none;width:100%}'
-            . '.unf-admin-head::before{content:"\25BE";display:inline-block;margin-inline-end:.5rem;transition:transform .15s}'
+            . '.unf-admin-head{align-items:center;background:none;border:0;border-bottom:1px solid var(--bs-border-color,#dee2e6);color:inherit;display:flex;flex-wrap:wrap;font-weight:600;gap:.5rem;margin:0 0 .75rem;padding:.4rem 0;text-align:start;text-decoration:none;width:100%}'
+            . '.unf-admin-head:hover,.unf-admin-head:focus-visible{color:inherit;text-decoration:none}'
+            . '.unf-admin-head::before{content:"\\25B8";display:inline-block;font-size:.8em;opacity:.6;transition:transform .15s}'
+            . '.unf-admin-head[aria-expanded="true"]::before{transform:rotate(90deg)}'
             . '.unf-collapsed>.unf-admin-head{margin:0}'
-            . '.unf-collapsed>.unf-admin-head::before{transform:rotate(-90deg)}'
+            . '.unf-admin-pill{background:#05b5c3;border-radius:999px;color:#10181a;font-size:.72rem;font-weight:700;line-height:1.5;padding:0 .5rem}'
             . '.subform-repeatable-group.unf-collapsed>:not(.unf-admin-head):not(.btn-toolbar){display:none!important}'
+            . '@media (prefers-reduced-motion: reduce){.unf-admin-head::before{transition:none}}'
         );
 
         $labels = json_encode([
@@ -68,6 +71,9 @@ class UnfolderrangeField extends RangeField
             'untitled' => Text::_('MOD_UNFOLDER_ADMIN_UNTITLED'),
             'collapse' => Text::_('MOD_UNFOLDER_ADMIN_COLLAPSE_ALL'),
             'expand'   => Text::_('MOD_UNFOLDER_ADMIN_EXPAND_ALL'),
+            'hidden'   => Text::_('MOD_UNFOLDER_ADMIN_HIDDEN'),
+            'schedule' => Text::_('MOD_UNFOLDER_ADMIN_SCHEDULED'),
+            'video'    => Text::_('MOD_UNFOLDER_ADMIN_VIDEO'),
         ], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT);
 
         $wa->addInlineScript(str_replace('__LABELS__', $labels, <<<'JS'
@@ -86,6 +92,17 @@ class UnfolderrangeField extends RangeField
     var h = head(r);
     if (h) h.setAttribute('aria-expanded', String(!c));
   }
+  function field(r, name) { return r.querySelector('[name$="[' + name + ']"]'); }
+  function status(r) {
+    var pills = [];
+    var pub = r.querySelector('input[name$="[published]"]:checked');
+    if (pub && pub.value === '0') pills.push(T.hidden);
+    var up = field(r, 'publish_up'), down = field(r, 'publish_down');
+    if ((up && up.value.trim()) || (down && down.value.trim())) pills.push(T.schedule);
+    var vid = field(r, 'video_source');
+    if (vid && vid.value && vid.value !== 'none') pills.push(T.video);
+    return pills;
+  }
   function refresh(sf) {
     rows(sf).forEach(function (r, i) {
       var h = head(r);
@@ -98,13 +115,28 @@ class UnfolderrangeField extends RangeField
         h.addEventListener('click', function () { setCollapsed(r, !r.classList.contains('unf-collapsed')); });
         bound.add(h);
         r.insertBefore(h, r.firstChild);
-        var input = r.querySelector('input[name$="[label]"]');
-        if (input) input.addEventListener('input', function () { refresh(sf); });
+        var update = function () { refresh(sf); };
+        r.addEventListener('input', update);
+        r.addEventListener('change', update);
       }
-      var input2 = r.querySelector('input[name$="[label]"]');
-      var name = input2 && input2.value.trim() ? input2.value.trim() : T.untitled;
-      var text = T.panel + ' ' + (i + 1) + ' \u00B7 ' + name;
-      if (h.textContent !== text) h.textContent = text;
+      var label = field(r, 'label');
+      var name = label && label.value.trim() ? label.value.trim() : T.untitled;
+      var title = T.panel + ' ' + (i + 1) + ' · ' + name;
+      var pills = status(r);
+      var key = title + '|' + pills.join('|');
+      if (h.dataset.key !== key) {
+        h.dataset.key = key;
+        h.textContent = '';
+        var t = document.createElement('span');
+        t.textContent = title;
+        h.appendChild(t);
+        pills.forEach(function (p) {
+          var s = document.createElement('span');
+          s.className = 'unf-admin-pill';
+          s.textContent = p;
+          h.appendChild(s);
+        });
+      }
       if (r.classList.contains('unf-collapsed') && r.querySelector('.invalid,[aria-invalid="true"]')) setCollapsed(r, false);
     });
   }

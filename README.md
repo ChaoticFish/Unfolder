@@ -1,7 +1,7 @@
 # Unfolder
 
 **A lightweight hero accordion module for Joomla 5.4+ and Joomla 6.**
-By Chaotic Fish Design · Version 1.0.0 · GPL-2.0-or-later
+By Chaotic Fish Design · Version 1.0.1 · GPL-2.0-or-later
 
 Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover or click. Each panel can carry an image, a background video (media library file, direct URL, YouTube or Vimeo), a headline, short text and up to two buttons. It works with any template and does not rely on UIkit, Bootstrap, jQuery or any other framework.
 
@@ -80,7 +80,7 @@ The demo bar lets you switch:
 - the open width slider
 - auto-rotation
 
-In the demo, *Trails* has sound and captions (click the speaker button), *Kitchen* uses YouTube and *Stables* uses Vimeo.
+The demo is a made-up open-air film night. *Garden* is a direct MP4 file with captions set to always show, *Film* is YouTube with a sound button, *Cast* is Vimeo (always silent), and the other panels use linear and radial gradient backgrounds.
 
 **YouTube needs a web server.** If you open the demo straight from your drive (`file://`), YouTube shows *Error 153* because the browser sends no referrer. Serve the folder instead:
 
@@ -94,7 +94,7 @@ Then open `http://localhost:8000/unfolder-demo.html`. On macOS or Linux, use `py
 ## Installation
 
 1. In Joomla administrator go to **System → Install → Extensions**.
-2. Upload `mod_unfolder-1.0.0.zip`.
+2. Upload `mod_unfolder-1.0.1.zip`.
 3. Go to **Content → Site Modules → New → Unfolder**.
 
 The installer copies the module to `modules/mod_unfolder` and its assets to `media/mod_unfolder`.
@@ -105,6 +105,8 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 2. On the **Panels** tab, add 1–7 panels. Each needs at least a **Label**; add an image, a title, text and buttons as you like.
 3. On **Behaviour**, choose the starting state. For *All equal*, pick a **Cover Image** (if you leave it empty, the first panel's image is used).
 4. Assign the module to a position and menu items, set **Show Title** to *Hide*, and save.
+
+**Working with several panels:** each panel row has a header showing its number and label. Click it to collapse or expand the row, or use **Collapse all / Expand all**. Collapsed rows show teal pills for **Hidden** (Show This Panel is off), **Scheduled** (a Show From or Show Until date is set) and **Video** (a video source is chosen), so you can check every panel's state without opening it.
 
 **Tip:** for a homepage hero where this is the page's main heading, set **Appearance → Title Heading Level** to **H1**.
 
@@ -394,7 +396,7 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 ## File structure
 
 ```
-mod_unfolder-1.0.0.zip
+mod_unfolder-1.0.1.zip
 ├── mod_unfolder.xml              Manifest
 ├── services/provider.php         Service provider
 ├── src/
@@ -414,6 +416,14 @@ mod_unfolder-1.0.0.zip
 ```
 
 ## Changelog
+
+### 1.0.1 (2026-11)
+- **Admin:** collapsed panel rows show teal status pills for **Hidden**, **Scheduled** and **Video**, updating as you edit.
+- **Admin:** row headers follow the admin template's colours, so they work in dark mode; the expand arrow matches the other CFD extensions and stops animating for reduced motion.
+- **Fix:** in the equal-columns view, panels whose kickers wrapped to different numbers of lines had their titles out of line. Kickers now sit at the top, so titles and ⊕ icons always line up (mobile layouts unchanged).
+- **Help text:** the Video Source description no longer says videos are always silent, and mentions the pause button and Allow Sound.
+- **Demo:** new "Meadow Nights" content that matches its videos, with each of the first four panels showing a different option (gradient only, MP4 with captions, YouTube with sound, silent Vimeo).
+- **README:** demo video credits now name *Big Buck Bunny* and its licence.
 
 ### 1.0.0 (2026-09)
 First stable release. Tested on Joomla 5.4 and Joomla 6, in T4 and Cassiopeia, with two instances on one page, and checked with A11ytoolbar and Lighthouse.
@@ -467,4 +477,4 @@ First stable release. Tested on Joomla 5.4 and Joomla 6, in T4 and Cassiopeia, w
 Copyright © 2026 Chaotic Fish Design.
 Released under the GNU General Public License version 2 or later; see `LICENSE.txt`.
 
-The demo uses a CC0 sample video from MDN and public test videos on YouTube and Vimeo.
+The demo's MP4 panel uses a CC0 sample video from MDN. Its YouTube and Vimeo panels embed *Big Buck Bunny* (© 2008 Blender Foundation, www.bigbuckbunny.org), licensed CC BY 3.0. The demo is not copied to your site when you install the module.
