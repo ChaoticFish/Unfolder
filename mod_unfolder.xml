@@ -1,0 +1,104 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<extension type="module" client="site" method="upgrade">
+	<name>MOD_UNFOLDER</name>
+	<author>Chaotic Fish Design</author>
+	<creationDate>2026-09</creationDate>
+	<copyright>(C) 2026 Chaotic Fish Design. All rights reserved.</copyright>
+	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
+	<version>0.1.0</version>
+	<description>MOD_UNFOLDER_XML_DESCRIPTION</description>
+	<namespace path="src">ChaoticFishDesign\Module\Unfolder</namespace>
+
+	<files>
+		<folder module="mod_unfolder">services</folder>
+		<folder>forms</folder>
+		<folder>language</folder>
+		<folder>src</folder>
+		<folder>tmpl</folder>
+	</files>
+
+	<media folder="media" destination="mod_unfolder">
+		<filename>joomla.asset.json</filename>
+		<folder>css</folder>
+		<folder>js</folder>
+	</media>
+
+	<config>
+		<fields name="params" addfieldprefix="ChaoticFishDesign\Module\Unfolder\Site\Field">
+			<fieldset name="basic" label="MOD_UNFOLDER_FIELDSET_PANELS">
+				<field name="note_panels" type="note" class="alert alert-info w-100" description="MOD_UNFOLDER_NOTE_PANELS"/>
+				<field
+					name="panels"
+					type="subform"
+					label="MOD_UNFOLDER_FIELD_PANELS_LABEL"
+					formsource="modules/mod_unfolder/forms/panel.xml"
+					multiple="true"
+					min="1"
+					max="7"
+					layout="joomla.form.field.subform.repeatable"
+					buttons="add,remove,move"
+				/>
+			</fieldset>
+
+			<fieldset name="behaviour" label="MOD_UNFOLDER_FIELDSET_BEHAVIOUR">
+				<field name="start" type="list" default="rest" label="MOD_UNFOLDER_FIELD_START_LABEL" description="MOD_UNFOLDER_FIELD_START_DESC" validate="options">
+					<option value="rest">MOD_UNFOLDER_START_REST</option>
+					<option value="first">MOD_UNFOLDER_START_FIRST</option>
+				</field>
+				<field name="active" type="number" default="1" min="1" max="7" filter="integer" label="MOD_UNFOLDER_FIELD_ACTIVE_LABEL" showon="start:first"/>
+				<field name="trigger" type="list" default="hover" label="MOD_UNFOLDER_FIELD_TRIGGER_LABEL" description="MOD_UNFOLDER_FIELD_TRIGGER_DESC" validate="options">
+					<option value="hover">MOD_UNFOLDER_TRIGGER_HOVER</option>
+					<option value="click">MOD_UNFOLDER_TRIGGER_CLICK</option>
+				</field>
+				<field name="autoplay" type="number" default="0" min="0" max="30" filter="integer" label="MOD_UNFOLDER_FIELD_AUTOPLAY_LABEL" description="MOD_UNFOLDER_FIELD_AUTOPLAY_DESC" showon="start:first"/>
+				<field name="cover" type="media" label="MOD_UNFOLDER_FIELD_COVER_LABEL" description="MOD_UNFOLDER_FIELD_COVER_DESC" showon="start:rest"/>
+				<field name="cover_position" type="list" default="center" label="MOD_UNFOLDER_FIELD_POSITION_LABEL" showon="start:rest" validate="options">
+					<option value="center">MOD_UNFOLDER_POS_CENTER</option>
+					<option value="top">MOD_UNFOLDER_POS_TOP</option>
+					<option value="bottom">MOD_UNFOLDER_POS_BOTTOM</option>
+					<option value="left">MOD_UNFOLDER_POS_LEFT</option>
+					<option value="right">MOD_UNFOLDER_POS_RIGHT</option>
+				</field>
+			</fieldset>
+
+			<fieldset name="appearance" label="MOD_UNFOLDER_FIELDSET_APPEARANCE">
+				<field name="open_width" type="unfolderrange" default="70" min="50" max="85" step="5" unit="%" label="MOD_UNFOLDER_FIELD_OPEN_WIDTH_LABEL" description="MOD_UNFOLDER_FIELD_OPEN_WIDTH_DESC"/>
+				<field name="strip_min" type="unfolderrange" default="56" min="40" max="120" step="4" unit="px" label="MOD_UNFOLDER_FIELD_STRIP_MIN_LABEL" description="MOD_UNFOLDER_FIELD_STRIP_MIN_DESC"/>
+				<field name="height" type="unfolderrange" default="88" min="40" max="100" step="2" unit="%" label="MOD_UNFOLDER_FIELD_HEIGHT_LABEL" description="MOD_UNFOLDER_FIELD_HEIGHT_DESC"/>
+				<field name="max_height" type="number" default="760" min="0" filter="integer" label="MOD_UNFOLDER_FIELD_MAX_HEIGHT_LABEL" description="MOD_UNFOLDER_FIELD_MAX_HEIGHT_DESC"/>
+				<field name="accent" type="color" default="#f2c14e" label="MOD_UNFOLDER_FIELD_ACCENT_LABEL"/>
+				<field name="text_color" type="color" default="#ffffff" label="MOD_UNFOLDER_FIELD_TEXT_COLOR_LABEL"/>
+				<field name="label_case" type="list" default="uppercase" label="MOD_UNFOLDER_FIELD_LABEL_CASE_LABEL" validate="options">
+					<option value="uppercase">MOD_UNFOLDER_CASE_UPPER</option>
+					<option value="none">MOD_UNFOLDER_CASE_AS_TYPED</option>
+				</field>
+				<field name="title_weight" type="list" default="300" label="MOD_UNFOLDER_FIELD_TITLE_WEIGHT_LABEL" validate="options">
+					<option value="300">MOD_UNFOLDER_WEIGHT_LIGHT</option>
+					<option value="400">MOD_UNFOLDER_WEIGHT_REGULAR</option>
+					<option value="600">MOD_UNFOLDER_WEIGHT_SEMIBOLD</option>
+					<option value="700">MOD_UNFOLDER_WEIGHT_BOLD</option>
+				</field>
+				<field name="heading" type="list" default="h2" label="MOD_UNFOLDER_FIELD_HEADING_LABEL" description="MOD_UNFOLDER_FIELD_HEADING_DESC" validate="options">
+					<option value="h1">H1</option>
+					<option value="h2">H2</option>
+					<option value="h3">H3</option>
+				</field>
+				<field name="radius" type="number" default="0" min="0" max="64" filter="integer" label="MOD_UNFOLDER_FIELD_RADIUS_LABEL"/>
+			</fieldset>
+
+			<fieldset name="mobile" label="MOD_UNFOLDER_FIELDSET_MOBILE">
+				<field name="mobile_layout" type="list" default="stack" label="MOD_UNFOLDER_FIELD_MOBILE_LAYOUT_LABEL" description="MOD_UNFOLDER_FIELD_MOBILE_LAYOUT_DESC" validate="options">
+					<option value="stack">MOD_UNFOLDER_MOBILE_STACK</option>
+					<option value="swipe">MOD_UNFOLDER_MOBILE_SWIPE</option>
+				</field>
+				<field name="breakpoint" type="number" default="768" min="320" max="1600" filter="integer" label="MOD_UNFOLDER_FIELD_BREAKPOINT_LABEL" description="MOD_UNFOLDER_FIELD_BREAKPOINT_DESC"/>
+				<field name="mobile_open" type="unfolderrange" default="72" min="40" max="95" step="1" unit="%" label="MOD_UNFOLDER_FIELD_MOBILE_OPEN_LABEL" description="MOD_UNFOLDER_FIELD_MOBILE_OPEN_DESC"/>
+			</fieldset>
+
+			<fieldset name="advanced">
+				<field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout"/>
+				<field name="moduleclass_sfx" type="textarea" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" rows="3" validate="CssIdentifier"/>
+			</fieldset>
+		</fields>
+	</config>
+</extension>

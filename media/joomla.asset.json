@@ -1,0 +1,22 @@
+{
+  "$schema": "https://developer.joomla.org/schemas/json-schema/web_assets.json",
+  "name": "mod_unfolder",
+  "version": "0.1.0",
+  "description": "Unfolder hero accordion module",
+  "license": "GPL-2.0-or-later",
+  "assets": [
+    {
+      "name": "mod_unfolder.style",
+      "type": "style",
+      "uri": "mod_unfolder/unfolder.min.css"
+    },
+    {
+      "name": "mod_unfolder.script",
+      "type": "script",
+      "uri": "mod_unfolder/unfolder.min.js",
+      "attributes": {
+        "defer": true
+      }
+    }
+  ]
+}

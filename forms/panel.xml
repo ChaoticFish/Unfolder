@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<form>
+	<field name="published" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UNFOLDER_P_PUBLISHED_LABEL">
+		<option value="0">JNO</option>
+		<option value="1">JYES</option>
+	</field>
+	<field name="label" type="text" required="true" maxlength="40" label="MOD_UNFOLDER_P_LABEL_LABEL" description="MOD_UNFOLDER_P_LABEL_DESC"/>
+	<field name="kicker" type="text" maxlength="60" label="MOD_UNFOLDER_P_KICKER_LABEL"/>
+	<field name="title" type="text" label="MOD_UNFOLDER_P_TITLE_LABEL" description="MOD_UNFOLDER_P_TITLE_DESC"/>
+	<field name="text" type="textarea" rows="3" filter="safehtml" label="MOD_UNFOLDER_P_TEXT_LABEL" description="MOD_UNFOLDER_P_TEXT_DESC"/>
+
+	<field name="spacer_image" type="spacer" label="MOD_UNFOLDER_P_SPACER_IMAGE"/>
+	<field name="image" type="media" label="MOD_UNFOLDER_P_IMAGE_LABEL"/>
+	<field name="image_decorative" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_DECORATIVE_LABEL" description="MOD_UNFOLDER_P_DECORATIVE_DESC">
+		<option value="0">JNO</option>
+		<option value="1">JYES</option>
+	</field>
+	<field name="image_alt" type="text" label="MOD_UNFOLDER_P_ALT_LABEL" showon="image_decorative:0"/>
+	<field name="image_position" type="list" default="center" label="MOD_UNFOLDER_P_POSITION_LABEL" description="MOD_UNFOLDER_P_POSITION_DESC" validate="options">
+		<option value="center">MOD_UNFOLDER_POS_CENTER</option>
+		<option value="top">MOD_UNFOLDER_POS_TOP</option>
+		<option value="bottom">MOD_UNFOLDER_POS_BOTTOM</option>
+		<option value="left">MOD_UNFOLDER_POS_LEFT</option>
+		<option value="right">MOD_UNFOLDER_POS_RIGHT</option>
+		<option value="left top">MOD_UNFOLDER_POS_TOP_LEFT</option>
+		<option value="right top">MOD_UNFOLDER_POS_TOP_RIGHT</option>
+		<option value="left bottom">MOD_UNFOLDER_POS_BOTTOM_LEFT</option>
+		<option value="right bottom">MOD_UNFOLDER_POS_BOTTOM_RIGHT</option>
+	</field>
+
+	<field name="spacer_video" type="spacer" label="MOD_UNFOLDER_P_SPACER_VIDEO"/>
+	<field name="video_source" type="list" default="none" label="MOD_UNFOLDER_P_VIDEO_SOURCE_LABEL" description="MOD_UNFOLDER_P_VIDEO_SOURCE_DESC" validate="options">
+		<option value="none">MOD_UNFOLDER_VIDEO_NONE</option>
+		<option value="media">MOD_UNFOLDER_VIDEO_MEDIA</option>
+		<option value="url">MOD_UNFOLDER_VIDEO_URL</option>
+		<option value="youtube">MOD_UNFOLDER_VIDEO_YOUTUBE</option>
+		<option value="vimeo">MOD_UNFOLDER_VIDEO_VIMEO</option>
+	</field>
+	<field name="video_file" type="media" types="videos" preview="false" label="MOD_UNFOLDER_P_VIDEO_FILE_LABEL" showon="video_source:media"/>
+	<field name="video_url" type="url" filter="url" label="MOD_UNFOLDER_P_VIDEO_URL_LABEL" description="MOD_UNFOLDER_P_VIDEO_URL_DESC" showon="video_source:url"/>
+	<field name="video_embed" type="url" filter="url" label="MOD_UNFOLDER_P_VIDEO_EMBED_LABEL" description="MOD_UNFOLDER_P_VIDEO_EMBED_DESC" showon="video_source:youtube,vimeo"/>
+	<field name="sound" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_SOUND_LABEL" description="MOD_UNFOLDER_P_SOUND_DESC" showon="video_source:media,url">
+		<option value="0">JNO</option>
+		<option value="1">JYES</option>
+	</field>
+	<field name="captions" type="url" relative="true" filter="url" label="MOD_UNFOLDER_P_CAPTIONS_LABEL" description="MOD_UNFOLDER_P_CAPTIONS_DESC" showon="video_source:media,url"/>
+	<field name="captions_lang" type="text" default="en" maxlength="12" label="MOD_UNFOLDER_P_CAPTIONS_LANG_LABEL" showon="video_source:media,url[AND]captions!:"/>
+	<field name="captions_display" type="list" default="sound" label="MOD_UNFOLDER_P_CAPTIONS_DISPLAY_LABEL" showon="video_source:media,url[AND]captions!:" validate="options">
+		<option value="sound">MOD_UNFOLDER_CAPTIONS_WITH_SOUND</option>
+		<option value="always">MOD_UNFOLDER_CAPTIONS_ALWAYS</option>
+	</field>
+
+	<field name="spacer_buttons" type="spacer" label="MOD_UNFOLDER_P_SPACER_BUTTONS"/>
+	<field name="btn1_text" type="text" label="MOD_UNFOLDER_P_BTN1_TEXT_LABEL"/>
+	<field name="btn1_type" type="list" default="menu" label="MOD_UNFOLDER_P_BTN_TYPE_LABEL" showon="btn1_text!:" validate="options">
+		<option value="menu">MOD_UNFOLDER_LINK_MENU</option>
+		<option value="url">MOD_UNFOLDER_LINK_URL</option>
+	</field>
+	<field name="btn1_menu" type="menuitem" label="MOD_UNFOLDER_P_BTN_MENU_LABEL" showon="btn1_text!:[AND]btn1_type:menu">
+		<option value="">JSELECT</option>
+	</field>
+	<field name="btn1_url" type="url" filter="url" relative="true" label="MOD_UNFOLDER_P_BTN_URL_LABEL" showon="btn1_text!:[AND]btn1_type:url"/>
+	<field name="btn1_newtab" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_BTN_NEWTAB_LABEL" showon="btn1_text!:">
+		<option value="0">JNO</option>
+		<option value="1">JYES</option>
+	</field>
+	<field name="btn2_text" type="text" label="MOD_UNFOLDER_P_BTN2_TEXT_LABEL"/>
+	<field name="btn2_type" type="list" default="menu" label="MOD_UNFOLDER_P_BTN_TYPE_LABEL" showon="btn2_text!:" validate="options">
+		<option value="menu">MOD_UNFOLDER_LINK_MENU</option>
+		<option value="url">MOD_UNFOLDER_LINK_URL</option>
+	</field>
+	<field name="btn2_menu" type="menuitem" label="MOD_UNFOLDER_P_BTN_MENU_LABEL" showon="btn2_text!:[AND]btn2_type:menu">
+		<option value="">JSELECT</option>
+	</field>
+	<field name="btn2_url" type="url" filter="url" relative="true" label="MOD_UNFOLDER_P_BTN_URL_LABEL" showon="btn2_text!:[AND]btn2_type:url"/>
+	<field name="btn2_newtab" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_BTN_NEWTAB_LABEL" showon="btn2_text!:">
+		<option value="0">JNO</option>
+		<option value="1">JYES</option>
+	</field>
+</form>
