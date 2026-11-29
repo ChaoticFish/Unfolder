@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Unfolder Cheat Sheet: Building Panels · Unfolder 1.0.1</title>
+<style>
+@page {
+  margin: 0;
+  size: letter;
+}
+:root {
+  --cream: #f6f1ec;
+  --ink: #1f1f1c;
+  --muted: #55524c;
+  --orange: #f77605;
+  --orange-text: #b04a00;
+  --purple: #721a82;
+  --rule: #d9d3cc;
+  --teal: #05b5c3;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{color:var(--ink);font-family:Carlito,Calibri,sans-serif;font-size:10pt;line-height:1.35;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.page{height:11in;overflow:hidden;page-break-after:always;position:relative;width:8.5in}
+.page:last-child{page-break-after:auto}
+.inner{padding:0 .7in}
+h1,h2,h3,.sans{font-family:"Liberation Sans",Arial,sans-serif}
+h2{color:var(--purple);font-size:15pt;margin:0 0 .45rem}
+p{margin:0}
+code{background:#efe9e2;border-radius:3px;font-family:"Liberation Mono",monospace;font-size:8.5pt;padding:0 .2em}
+.brand{font-family:"Liberation Sans",Arial,sans-serif;font-size:7.5pt;font-weight:700;position:absolute;right:.7in;top:.32in}
+/* Header */
+.mast{background:#000;height:1.85in;position:relative}
+.mast .brand{color:#fff}
+.mast-logo{left:50%;position:absolute;top:.16in;transform:translateX(-50%);width:1.85in}
+.mast-logo img{display:block;width:100%}
+.mast-logo .fish{margin:0 auto;width:78%}
+.mast-logo .text{margin-top:.04in}
+.wave{bottom:-.2in;left:0;position:absolute;width:100%}
+.titleblock{padding-top:.3in;text-align:center}
+.eyebrow{color:var(--orange-text);font-family:"Liberation Sans",Arial,sans-serif;font-size:8.5pt;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+h1{font-size:23pt;margin:.06in 0 .04in}
+.sub{color:var(--purple);font-size:13pt}
+.ver{color:var(--muted);font-size:8.5pt;margin-top:.05in}
+.lead{background:var(--cream);border-left:5px solid var(--orange);border-radius:0 6px 6px 0;font-size:10pt;margin:.14in 0 .16in;padding:.09in .16in}
+/* Anatomy */
+.anat{align-items:flex-start;display:flex;gap:.28in}
+.mock-wrap{flex:none;padding-left:.2in;position:relative;width:2.95in}
+.mock{background:#111;border-radius:8px;box-shadow:0 2px 6px rgb(0 0 0/.25);color:#fff;display:flex;height:3.1in;overflow:hidden}
+.mock-open{background:radial-gradient(circle at 55% 35%,#4f6d3a,#22351f 55%,#0c140c);flex:1;padding:.16in;position:relative}
+.mock-open::after{background:linear-gradient(to top,rgb(0 0 0/.75),transparent 60%);content:"";inset:0;position:absolute}
+.mock-open>*{position:relative;z-index:1}
+.m-x{font-family:"Liberation Sans",Arial,sans-serif;font-size:14pt;line-height:1;position:absolute;right:.12in;top:.08in}
+.m-body{bottom:.42in;left:.16in;position:absolute;right:.16in}
+.m-kick{font-family:"Liberation Sans",Arial,sans-serif;font-size:5.5pt;font-weight:700;letter-spacing:.14em;opacity:.8}
+.m-title{font-family:"Liberation Sans",Arial,sans-serif;font-size:13.5pt;line-height:1.05;margin:.03in 0 .05in}
+.m-text{font-size:7pt;line-height:1.3;opacity:.92}
+.m-btns{display:flex;gap:.05in;margin-top:.07in}
+.m-btn{background:#f2c14e;border:1.5px solid #f2c14e;border-radius:99px;color:#1a1a1a;font-family:"Liberation Sans",Arial,sans-serif;font-size:5.8pt;font-weight:700;padding:.02in .08in}
+.m-btn.g{background:none;border-color:#fff;color:#fff}
+.m-ctrl{bottom:.1in;display:flex;gap:.04in;position:absolute;right:.1in}
+.m-ctrl span{align-items:center;background:rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.5);border-radius:50%;display:flex;font-size:6pt;height:.2in;justify-content:center;width:.2in}
+.m-strip{border-left:1px solid rgb(255 255 255/.18);display:flex;justify-content:center;padding-top:.14in;position:relative;width:.3in}
+.m-strip span{font-family:"Liberation Sans",Arial,sans-serif;font-size:5.5pt;font-weight:700;letter-spacing:.14em;writing-mode:vertical-rl}
+.s1{background:linear-gradient(160deg,#1f3a4a,#3e7383)}
+.s2{background:linear-gradient(160deg,#3a2f22,#7a6444)}
+.s3{background:linear-gradient(160deg,#0e1330,#2a3570)}
+.n{align-items:center;background:var(--orange);border:2px solid #fff;border-radius:50%;box-shadow:0 1px 2px rgb(0 0 0/.3);color:#fff;display:inline-flex;flex:none;font-family:"Liberation Sans",Arial,sans-serif;font-size:7.5pt;font-weight:700;height:.21in;justify-content:center;width:.21in}
+.mock-wrap .n{position:absolute}
+.cap{color:var(--muted);font-size:7.5pt;font-style:italic;margin-top:.06in}
+table{border-collapse:collapse;font-size:8.4pt;line-height:1.3;width:100%}
+th{background:var(--ink);color:#fff;font-family:"Liberation Sans",Arial,sans-serif;font-size:8pt;padding:.05in .08in;text-align:left}
+th:first-child{border-radius:5px 0 0 0}
+th:last-child{border-radius:0 5px 0 0}
+td{border-bottom:1px solid var(--rule);padding:.04in .08in;vertical-align:top}
+tr:nth-child(even) td{background:var(--cream)}
+.anat table td:first-child{padding-right:0;width:.28in}
+.anat table td:nth-child(2){width:1.45in}
+/* Words */
+.words{display:grid;gap:.09in .22in;grid-template-columns:repeat(3,1fr);margin-top:.04in}
+.words div{border-left:3px solid var(--purple);font-size:8.5pt;line-height:1.3;padding-left:.09in}
+.words b{display:block;font-size:9.5pt}
+.over{border-top:2px dotted #c9c2b9;color:var(--purple);font-weight:700;margin-top:.16in;padding-top:.07in;text-align:right}
+.over svg{vertical-align:middle}
+/* Page 2 */
+.p2{padding-top:.55in}
+.sec{margin-top:.16in}
+.cols{display:grid;gap:.3in;grid-template-columns:1fr 1fr}
+.vidnote{color:var(--muted);font-size:8.5pt;margin-top:.06in}
+.check{list-style:none;margin:0;padding:0}
+.check li{font-size:8.6pt;margin:0 0 .03in;padding-left:.24in;position:relative}
+.check li::before{border:1.3px solid var(--ink);border-radius:3px;content:"";height:.12in;left:0;position:absolute;top:.025in;width:.12in}
+.rows{border:1px solid var(--rule);border-radius:6px;font-family:"Liberation Sans",Arial,sans-serif;font-size:8pt;font-weight:700;margin-bottom:.08in;overflow:hidden}
+.rows div{align-items:center;border-bottom:1px solid var(--rule);display:flex;gap:.06in;padding:.05in .09in}
+.rows div:last-child{border-bottom:0}
+.rows i{color:#888;font-size:6pt;font-style:normal}
+.pill{background:var(--teal);border-radius:99px;color:#10181a;display:inline-block;font-size:6.5pt;line-height:1.5;padding:0 .06in}
+.dl{display:grid;font-size:8.8pt;gap:.04in .12in;grid-template-columns:auto 1fr;margin:0}
+.dl dt{color:var(--purple);font-weight:700}
+.dl dd{margin:0}
+.pics{align-items:start;display:grid;gap:.25in;grid-template-columns:1.45fr 1fr}
+.small{font-size:9pt}
+.tip{align-items:center;background:var(--cream);border-radius:8px;display:flex;flex-direction:column;font-size:9pt;gap:.08in;padding:.12in .16in;text-align:center}
+.tip img{border:3px solid var(--orange);border-radius:50%;flex:none;height:.7in;object-fit:cover;width:.7in}
+.crew{align-items:center;background:var(--ink);border-radius:10px;color:#f3eee8;display:flex;font-size:9.5pt;gap:.2in;margin-top:.18in;padding:.12in .2in .12in .16in}
+.crew figure{flex:none;margin:0;position:relative;text-align:center}
+.crew img{border:3px solid var(--orange);border-radius:50%;display:block;height:.85in;object-fit:cover;width:.85in}
+.crew figcaption{background:#fff;border-radius:4px;bottom:-.06in;color:var(--ink);font-family:"Liberation Sans",Arial,sans-serif;font-size:6.5pt;font-weight:700;left:50%;padding:.01in .06in;position:absolute;transform:translateX(-50%);white-space:nowrap}
+.crew b{color:var(--orange)}
+.wrasse{bottom:.17in;position:absolute;right:1.55in;width:.62in}
+.trouble td:first-child{width:1.8in}
+.trouble td:last-child{width:2.2in}
+.foot{bottom:.32in;color:var(--muted);display:flex;font-size:7.5pt;justify-content:space-between;left:.7in;position:absolute;right:.7in}
+</style>
+</head>
+<body>
+
+<!-- ================= PAGE 1 ================= -->
+<section class="page">
+  <header class="mast">
+    <span class="brand">Chaotic Fish Design</span>
+    <div class="mast-logo"><img class="fish" src="logo-fish.png" alt=""><img class="text" src="logo-text.png" alt="Chaotic Fish Design Studio"></div>
+    <svg class="wave" viewBox="0 0 850 30" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M0 0H850V12C780 26 720 4 640 14S500 28 420 14 280 2 200 14 70 26 0 12Z" fill="#721a82"/>
+      <path d="M0 0H850V7C780 20 720 0 640 9S500 22 420 9 280 -3 200 9 70 20 0 7Z" fill="#f77605"/>
+      <path d="M0 0H850V3C780 15 720 -4 640 5S500 17 420 5 280 -7 200 5 70 15 0 3Z" fill="#000"/>
+    </svg>
+  </header>
+
+  <div class="inner">
+    <div class="titleblock">
+      <div class="eyebrow">Cheat sheet · keep it by the keyboard</div>
+      <h1>Building panels for Unfolder</h1>
+      <div class="sub">For people who fill in the panels of the page's hero</div>
+      <div class="ver">Unfolder 1.0.1 · 17 November 2026</div>
+    </div>
+
+    <p class="lead"><b>Unfolder is the hero</b> at the top of the page: a row of up to seven panels. Click one and it unfolds, with its picture or video, headline and buttons, while the rest fold into thin labelled strips. Everything comes from one module: <b>Content › Site Modules ›</b> your Unfolder module <b>› Panels</b> tab. This sheet shows which field ends up where.</p>
+
+    <h2>Anatomy of a panel</h2>
+    <div class="anat">
+      <div class="mock-wrap">
+        <div class="mock">
+          <div class="mock-open">
+            <span class="m-x">×</span>
+            <div class="m-body">
+              <div class="m-kick">NOW SHOWING</div>
+              <div class="m-title">Big Buck Bunny</div>
+              <div class="m-text">Blender's open movie: one gentle giant of a rabbit and three rodents who pick the wrong fight.</div>
+              <div class="m-btns"><span class="m-btn">Book a blanket</span><span class="m-btn g">About the film</span></div>
+            </div>
+            <div class="m-ctrl"><span><svg viewBox="0 0 24 24" width="8" height="8"><path d="M6 5h4v14H6zM14 5h4v14h-4z" fill="#fff"/></svg></span><span><svg viewBox="0 0 24 24" width="9" height="9"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="#fff"/><path d="M16.5 9.5l5 5m0-5l-5 5" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></span></div>
+          </div>
+          <div class="m-strip s1"><span>GARDEN</span></div>
+          <div class="m-strip s2"><span>CAST</span></div>
+          <div class="m-strip s3"><span>STARS</span></div>
+        </div>
+        <span class="n" style="right:.66in;top:1.3in">1</span>
+        <span class="n" style="left:.06in;top:1.63in">2</span>
+        <span class="n" style="left:.06in;top:1.84in">3</span>
+        <span class="n" style="left:.06in;top:2.14in">4</span>
+        <span class="n" style="left:.06in;top:2.5in">5</span>
+        <span class="n" style="left:.06in;top:.5in">6</span>
+        <span class="n" style="right:1.4in;top:2.84in">7</span>
+        <p class="cap">An open panel, with three others folded into strips on the right.</p>
+      </div>
+      <table>
+        <thead><tr><th></th><th>Where in Joomla</th><th>What Unfolder does with it</th></tr></thead>
+        <tbody>
+          <tr><td><span class="n">1</span></td><td><b>Label</b> (required)</td><td>The name on the column and on the folded strip. One or two words; one word if there are 6 or 7 panels.</td></tr>
+          <tr><td><span class="n">2</span></td><td><b>Kicker</b></td><td>The small capitals above the title. On the equal columns it sits at the top.</td></tr>
+          <tr><td><span class="n">3</span></td><td><b>Title</b></td><td>The big headline when the panel is open. Left empty, it uses the Label.</td></tr>
+          <tr><td><span class="n">4</span></td><td><b>Text</b></td><td>A sentence or two over the picture. Keeps bold, italic, links and line breaks; anything else is removed.</td></tr>
+          <tr><td><span class="n">5</span></td><td><b>Button 1</b> and <b>Button 2</b>: text, plus a Menu Item or URL</td><td>Button 1 is filled, Button 2 is an outline. No text means no button.</td></tr>
+          <tr><td><span class="n">6</span></td><td><b>Image</b>, <b>Mobile Image</b>, <b>Image Focus Point</b>, <b>Background Gradient</b></td><td>The background. The focus point is the part that stays in view in a thin strip. The gradient shows when there's no picture.</td></tr>
+          <tr><td><span class="n">7</span></td><td><b>Video Source</b>, <b>Allow Sound</b></td><td>A muted loop behind the text, with a pause button. Allow Sound adds a speaker button.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 style="margin-top:.18in">Words on this sheet</h2>
+    <div class="words">
+      <div><b>Panel</b>One item: label, picture or video, text and buttons. Up to seven per hero.</div>
+      <div><b>Strip</b>A panel folded to a thin labelled column while another one is open.</div>
+      <div><b>Equal columns</b>The starting look where every panel is the same width. Visitors click one to open it.</div>
+      <div><b>Cover</b>The picture behind the equal columns. It's set on the Behaviour tab, not in a panel.</div>
+      <div><b>Kicker</b>The small line above a title, like "Now showing".</div>
+      <div><b>Pill</b>A teal tag on a folded row in the admin: Hidden, Scheduled or Video.</div>
+    </div>
+
+    <div class="over">Over the page: video in plain terms, a Save checklist, and where lost panels go
+      <svg width="34" height="14" viewBox="0 0 34 14" aria-hidden="true"><path d="M1 7c5-6 9-6 14 0s9 6 14 0m-4-4 4 4-4 4" fill="none" stroke="#f77605" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </div>
+  </div>
+</section>
+
+<!-- ================= PAGE 2 ================= -->
+<section class="page">
+  <span class="brand" style="color:var(--purple)">Chaotic Fish Design</span>
+  <div class="inner p2">
+
+    <h2>Video, in plain terms</h2>
+    <table>
+      <thead><tr><th style="width:1.25in">Video Source</th><th>What to paste or pick</th><th>Sound</th><th>Captions</th><th>Good to know</th></tr></thead>
+      <tbody>
+        <tr><td><b>Media library file</b></td><td>Pick an MP4 or WebM</td><td>Yes</td><td>A .vtt file</td><td>Your own server. The best choice.</td></tr>
+        <tr><td><b>Direct file URL</b></td><td>An <code>https://</code> link to an .mp4 or .webm</td><td>Yes</td><td>A .vtt file</td><td>The file itself, not a page. No <code>http://</code></td></tr>
+        <tr><td><b>YouTube</b></td><td>Any YouTube link</td><td>Yes</td><td>YouTube's own</td><td>May flash its logo as it starts.</td></tr>
+        <tr><td><b>Vimeo</b></td><td>Any Vimeo link, even private</td><td>Never</td><td>None</td><td>Always silent</td></tr>
+      </tbody>
+    </table>
+    <p class="vidnote small">Every video starts muted, has a pause button, and loads only when its panel opens; the panel's Image shows until it plays. Captions files live in <code>files/captions/</code>; type the path without a slash at the start.</p>
+
+    <div class="cols sec">
+      <div>
+        <h2>Before you press Save</h2>
+        <ul class="check">
+          <li>Label is one or two words (one word with 6–7 panels)</li>
+          <li>Title and Text are short enough to read over the picture</li>
+          <li>Image is at least <b>1920 px</b> wide, with Alt Text, or Decorative ticked</li>
+          <li>Image Focus Point is on the subject</li>
+          <li>Each button has both text and a link</li>
+          <li>Video Source matches the link (a YouTube link needs YouTube)</li>
+          <li>Captions path starts <code>files/captions/</code></li>
+          <li>Show This Panel is Yes, and Show From / Until are right</li>
+          <li>Link Name, if used, isn't used by another panel</li>
+        </ul>
+      </div>
+      <div>
+        <h2>The panel list</h2>
+        <div class="rows">
+          <div><i>▸</i>Panel 1 · Meadow <span class="pill">Hidden</span></div>
+          <div><i>▸</i>Panel 2 · Garden <span class="pill">Scheduled</span><span class="pill">Video</span></div>
+          <div><i>▾</i>Panel 3 · Film <span class="pill">Video</span></div>
+        </div>
+        <dl class="dl">
+          <dt>Row header</dt><dd>Click to open or fold. Collapse all / Expand all do every row.</dd>
+          <dt>Handle, + −</dt><dd>Drag to reorder; add a panel after this one; remove it.</dd>
+          <dt>Hidden</dt><dd>Show This Panel is No.</dd>
+          <dt>Scheduled</dt><dd>It has a Show From or Show Until date.</dd>
+          <dt>Video</dt><dd>A Video Source is chosen.</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="pics sec">
+    <div>
+    <h2>Pictures that sit well</h2>
+    <p class="small">A panel's picture is shown as a thin strip, a tall column or wide open: always cropped, never squashed. Keep the subject at the <b>Image Focus Point</b>, keep words out of the picture (the panel's text sits on top), and use one at least <b>1920 px</b> wide. For phones, add a portrait <b>Mobile Image</b> of about 800 × 1200. Alt Text is what screen readers say: describe the picture, not the panel.</p>
+    </div>
+    <div class="tip">
+      <img src="baitu.jpg" alt="">
+      <p><b>Link straight to a panel:</b> give it a <b>Link Name</b> like <code>stables</code>, and any link ending in <code>#stables</code> opens that panel, from another page, a menu item or a button.</p>
+    </div>
+    </div>
+
+    <h2 class="sec">Where did my panel go?</h2>
+    <table class="trouble">
+      <thead><tr><th>You see</th><th>Probably because</th><th>Try this</th></tr></thead>
+      <tbody>
+        <tr><td><b>It's not on the page</b></td><td>Switched off (Hidden pill), or outside its dates (Scheduled pill)</td><td>Check Show This Panel and both dates</td></tr>
+        <tr><td><b>My change doesn't show</b></td><td>The page is cached</td><td>System › Clear Cache, then reload</td></tr>
+        <tr><td><b>Labels wrap, titles sit uneven</b></td><td>Labels are too long for 6–7 panels</td><td>One word per label</td></tr>
+        <tr><td><b>YouTube says "Error 153"</b></td><td>A privacy extension hid the page address YouTube needs</td><td>Try a private window on the live site</td></tr>
+        <tr><td><b>Captions don't appear</b></td><td>Wrong path, or <i>When sound is on</i> with sound off</td><td>Open the .vtt link; click the speaker</td></tr>
+        <tr><td><b>A button is missing</b></td><td>Text but no link, or a link but no text</td><td>Fill in both</td></tr>
+      </tbody>
+    </table>
+
+    <div class="crew">
+      <figure><img src="cocoa.jpg" alt=""><figcaption>Cocoa approves.</figcaption></figure>
+      <p><b>Three to five is the sweet spot.</b> Seven fit, but every extra panel makes the strips thinner and the labels shorter. If you're reaching for an eighth, that's a slider's job, and Unfolder is proudly not a slider. Fewer panels, bigger reveal.</p>
+    </div>
+  </div>
+  <img class="wrasse" src="wrasse.png" alt="">
+  <div class="foot"><span>Unfolder Cheat Sheet: Building Panels · Unfolder 1.0.1</span><span>Page <b>2</b> of 2</span></div>
+</section>
+
+</body>
+</html>
