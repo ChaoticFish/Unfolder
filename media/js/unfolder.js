@@ -1,4 +1,4 @@
-/*! Unfolder v0.1.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.2 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
@@ -9,14 +9,14 @@
   const EMBED = {
     youtube: {
       origin: "https://www.youtube-nocookie.com",
-      ok: (d) => /^[\w-]{6,20}$/.test(d.embedId),
-      url: (d) => `https://www.youtube-nocookie.com/embed/${d.embedId}?autoplay=1&mute=1&loop=1&playlist=${d.embedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1`,
+      ok: (d) => /^[\w-]{6,20}$/.test(d.unfEmbedId),
+      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1`,
       msg: (on) => ({ event: "command", func: on ? "playVideo" : "pauseVideo", args: [] })
     },
     vimeo: {
       origin: "https://player.vimeo.com",
-      ok: (d) => /^\d+$/.test(d.embedId) && (!d.embedHash || /^[a-f0-9]+$/i.test(d.embedHash)),
-      url: (d) => `https://player.vimeo.com/video/${d.embedId}?background=1&autoplay=1&loop=1&muted=1&dnt=1${d.embedHash ? "&h=" + d.embedHash : ""}`,
+      ok: (d) => /^\d+$/.test(d.unfEmbedId) && (!d.unfEmbedHash || /^[a-f0-9]+$/i.test(d.unfEmbedHash)),
+      url: (d) => `https://player.vimeo.com/video/${d.unfEmbedId}?background=1&autoplay=1&loop=1&muted=1&dnt=1${d.unfEmbedHash ? "&h=" + d.unfEmbedHash : ""}`,
       msg: (on) => ({ method: on ? "play" : "pause" })
     }
   };
@@ -34,19 +34,19 @@
 
     const tabs = panels.map((p) => p.querySelector(".unf-tab"));
     const toggle = root.querySelector(".unf-toggle");
-    const text = (key, fallback) => root.dataset[key] || fallback;
-    const trigger = root.dataset.trigger === "hover" ? "hover" : "click";
-    const restMode = root.dataset.start === "rest";
-    const mq = matchMedia(`(max-width: ${(parseInt(root.dataset.breakpoint, 10) || 768) - 0.02}px)`);
-    const interval = panels.length > 1 && !restMode ? (parseInt(root.dataset.autoplay, 10) || 0) : 0;
+    const text = (key, fallback) => root.dataset["unfL" + key] || fallback;
+    const trigger = root.dataset.unfTrigger === "hover" ? "hover" : "click";
+    const restMode = root.dataset.unfStart === "rest";
+    const mq = matchMedia(`(max-width: ${(parseInt(root.dataset.unfBreakpoint, 10) || 768) - 0.02}px)`);
+    const interval = panels.length > 1 && !restMode ? (parseInt(root.dataset.unfAutoplay, 10) || 0) : 0;
     const wrap = (i) => (i + panels.length) % panels.length;
     const isSwipe = () => mq.matches && root.classList.contains("unf--swipe");
 
-    let active = restMode ? -1 : Math.max(0, Math.min(parseInt(root.dataset.active, 10) || 0, panels.length - 1));
+    let active = restMode ? -1 : Math.max(0, Math.min(parseInt(root.dataset.unfActive, 10) || 0, panels.length - 1));
     let hoverTimer = 0;
     let playing = false;
 
-    root.classList.add("unf--" + (root.dataset.mobile === "swipe" ? "swipe" : "stack"));
+    root.classList.add("unf--" + (root.dataset.unfMobile === "swipe" ? "swipe" : "stack"));
     if (restMode) root.classList.add("unf--rest-mode");
     root.style.setProperty("--unf-count", panels.length);
     if (interval) root.style.setProperty("--unf-interval", interval + "ms");
@@ -59,7 +59,7 @@
       if (!box || !v) return;
       const tt = v.textTracks && v.textTracks[0];
       const cues = tt && tt.activeCues ? [...tt.activeCues].map((c) => (c.text || "").replace(/<[^>]*>/g, "")).join("\n") : "";
-      const wanted = p.dataset.captions === "always" || p.classList.contains("is-sound");
+      const wanted = p.dataset.unfCaptions === "always" || p.classList.contains("is-sound");
       box.textContent = cues;
       box.hidden = !cues || !wanted || !p.classList.contains("is-active");
     }
@@ -71,27 +71,27 @@
       v.muted = !on;
       p.classList.toggle("is-sound", on);
       b.setAttribute("aria-pressed", String(on));
-      b.setAttribute("aria-label", on ? text("lSoundOff", "Turn sound off") : text("lSoundOn", "Turn sound on"));
+      b.setAttribute("aria-label", on ? text("SoundOff", "Turn sound off") : text("SoundOn", "Turn sound on"));
       if (on) play(v); // A click is a user gesture, so browsers allow unmuted playback.
       renderCaptions(p);
     }
 
     function loadVideo(p, v) {
-      if (v.dataset.loaded) return;
-      v.dataset.loaded = "1";
-      const tr = v.querySelector("track[data-src]");
+      if (v.dataset.unfLoaded) return;
+      v.dataset.unfLoaded = "1";
+      const tr = v.querySelector("track[data-unf-src]");
       if (tr) {
         // Cross-origin caption files need CORS on both the VTT and the video.
         try {
-          if (new URL(tr.dataset.src, location.href).origin !== location.origin) v.crossOrigin = "anonymous";
+          if (new URL(tr.dataset.unfSrc, location.href).origin !== location.origin) v.crossOrigin = "anonymous";
         } catch (e) { /* ignore malformed URL */ }
-        tr.src = tr.dataset.src;
+        tr.src = tr.dataset.unfSrc;
         if (tr.track) {
           tr.track.mode = "hidden"; // Load cues without the browser drawing them; we draw our own box.
           tr.track.addEventListener("cuechange", () => renderCaptions(p));
         }
       }
-      v.querySelectorAll("source[data-src]").forEach((s) => { s.src = s.dataset.src; });
+      v.querySelectorAll("source[data-unf-src]").forEach((s) => { s.src = s.dataset.unfSrc; });
       v.load();
     }
 
@@ -113,7 +113,7 @@
         renderCaptions(p);
       }
 
-      const e = EMBED[m.dataset.embed];
+      const e = EMBED[m.dataset.unfEmbed];
       if (!e || !e.ok(m.dataset)) return;
       let f = m.querySelector("iframe");
       if (f) {
@@ -168,7 +168,7 @@
       root.classList.toggle("is-playing", playing);
       if (toggle) {
         toggle.hidden = !allowed;
-        toggle.setAttribute("aria-label", playing ? text("lPause", "Pause rotation") : text("lPlay", "Play rotation"));
+        toggle.setAttribute("aria-label", playing ? text("Pause", "Pause rotation") : text("Play", "Play rotation"));
         toggle.textContent = playing ? "\u275A\u275A" : "\u25B6";
       }
     }

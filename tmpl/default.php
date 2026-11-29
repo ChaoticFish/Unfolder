@@ -39,16 +39,16 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     . '</svg>';
 ?>
 <section id="<?php echo $e($id); ?>" class="unf<?php echo $e($s['class']); ?>" aria-label="<?php echo $e($s['label']); ?>"
-    data-start="<?php echo $e($s['start']); ?>"
-    data-active="<?php echo (int) $s['active']; ?>"
-    data-trigger="<?php echo $e($s['trigger']); ?>"
-    data-mobile="<?php echo $e($s['mobile']); ?>"
-    data-breakpoint="<?php echo (int) $s['breakpoint']; ?>"
-    data-autoplay="<?php echo (int) $s['autoplay']; ?>"
-    data-l-pause="<?php echo $e(Text::_('MOD_UNFOLDER_PAUSE_ROTATION')); ?>"
-    data-l-play="<?php echo $e(Text::_('MOD_UNFOLDER_PLAY_ROTATION')); ?>"
-    data-l-sound-on="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_ON')); ?>"
-    data-l-sound-off="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_OFF')); ?>"
+    data-unf-start="<?php echo $e($s['start']); ?>"
+    data-unf-active="<?php echo (int) $s['active']; ?>"
+    data-unf-trigger="<?php echo $e($s['trigger']); ?>"
+    data-unf-mobile="<?php echo $e($s['mobile']); ?>"
+    data-unf-breakpoint="<?php echo (int) $s['breakpoint']; ?>"
+    data-unf-autoplay="<?php echo (int) $s['autoplay']; ?>"
+    data-unf-l-pause="<?php echo $e(Text::_('MOD_UNFOLDER_PAUSE_ROTATION')); ?>"
+    data-unf-l-play="<?php echo $e(Text::_('MOD_UNFOLDER_PLAY_ROTATION')); ?>"
+    data-unf-l-sound-on="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_ON')); ?>"
+    data-unf-l-sound-off="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_OFF')); ?>"
     style="<?php echo $e($s['style']); ?>">
     <?php if ($rest && $s['cover']) : ?>
         <div class="unf-cover" aria-hidden="true">
@@ -67,8 +67,8 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
             $sound = $file && $video['sound'];
             $caps  = $file && $video['captions'] !== '';
             ?>
-            <div class="unf-panel<?php echo $open ? ' is-active' : ''; ?>"<?php if ($caps) : ?> data-captions="<?php echo $e($video['captionsDisplay']); ?>"<?php endif; ?>>
-                <div class="unf-media"<?php if ($embed) : ?> data-embed="<?php echo $e($video['kind']); ?>" data-embed-id="<?php echo $e($video['id']); ?>"<?php if ($video['hash'] !== '') : ?> data-embed-hash="<?php echo $e($video['hash']); ?>"<?php endif; ?><?php endif; ?>>
+            <div class="unf-panel<?php echo $open ? ' is-active' : ''; ?>"<?php if ($caps) : ?> data-unf-captions="<?php echo $e($video['captionsDisplay']); ?>"<?php endif; ?>>
+                <div class="unf-media"<?php if ($embed) : ?> data-unf-embed="<?php echo $e($video['kind']); ?>" data-unf-embed-id="<?php echo $e($video['id']); ?>"<?php if ($video['hash'] !== '') : ?> data-unf-embed-hash="<?php echo $e($video['hash']); ?>"<?php endif; ?><?php endif; ?>>
                     <?php if ($p['image']) : ?>
                         <img src="<?php echo $e($p['image']['url']); ?>" alt="<?php echo $e($p['alt']); ?>" decoding="async"
                             <?php echo $open ? 'fetchpriority="high"' : 'loading="lazy"'; ?>
@@ -77,9 +77,9 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
                     <?php endif; ?>
                     <?php if ($file) : ?>
                         <video muted loop playsinline preload="none" aria-hidden="true"<?php if ($p['image']) : ?> poster="<?php echo $e($p['image']['url']); ?>"<?php endif; ?>>
-                            <source data-src="<?php echo $e($video['src']); ?>"<?php if ($video['type'] !== '') : ?> type="<?php echo $e($video['type']); ?>"<?php endif; ?>>
+                            <source data-unf-src="<?php echo $e($video['src']); ?>"<?php if ($video['type'] !== '') : ?> type="<?php echo $e($video['type']); ?>"<?php endif; ?>>
                             <?php if ($caps) : ?>
-                                <track kind="captions" data-src="<?php echo $e($video['captions']); ?>" srclang="<?php echo $e($video['captionsLang']); ?>" label="<?php echo $e(Text::_('MOD_UNFOLDER_CAPTIONS')); ?>">
+                                <track kind="captions" data-unf-src="<?php echo $e($video['captions']); ?>" srclang="<?php echo $e($video['captionsLang']); ?>" label="<?php echo $e(Text::_('MOD_UNFOLDER_CAPTIONS')); ?>">
                             <?php endif; ?>
                         </video>
                     <?php endif; ?>

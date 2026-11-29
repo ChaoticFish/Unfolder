@@ -1,7 +1,7 @@
 # Unfolder
 
 **A lightweight hero accordion module for Joomla 5.4+ and Joomla 6.**
-By Chaotic Fish Design · Version 0.1.1 · GPL-2.0-or-later
+By Chaotic Fish Design · Version 0.1.2 · GPL-2.0-or-later
 
 Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover or click. Each panel can carry an image, a background video (media library file, direct URL, YouTube or Vimeo), a headline, short text and up to two buttons. It works with any template and does not rely on UIkit, Bootstrap, jQuery or any other framework.
 
@@ -83,7 +83,7 @@ Then open `http://localhost:8000/unfolder-demo.html`. On macOS or Linux, use `py
 ## Installation
 
 1. In Joomla administrator go to **System → Install → Extensions**.
-2. Upload `mod_unfolder-0.1.1.zip`.
+2. Upload `mod_unfolder-0.1.2.zip`.
 3. Go to **Content → Site Modules → New → Unfolder**.
 
 The installer copies the module to `modules/mod_unfolder` and its assets to `media/mod_unfolder`.
@@ -265,7 +265,7 @@ Copy `modules/mod_unfolder/tmpl/default.php` to:
 templates/YOUR_TEMPLATE/html/mod_unfolder/default.php
 ```
 
-The layout receives `$panels` (a normalised list; see `UnfolderHelper::buildPanel()` for the shape) and `$settings`. Keep the `unf-` class names and `data-` attributes if you want the bundled JavaScript to keep working.
+The layout receives `$panels` (a normalised list; see `UnfolderHelper::buildPanel()` for the shape) and `$settings`. Keep the `unf-` class names and `data-unf-*` attributes if you want the bundled JavaScript to keep working.
 
 ## Troubleshooting
 
@@ -287,7 +287,9 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 - If *Show Captions* is *When sound is on*, click the speaker button first.
 - Captions on another domain need CORS headers on both the VTT file and the video.
 
-**Panels switch on hover when set to Click (or the reverse).** View the page source and find `data-trigger` on the `<section class="unf …">` element. If it doesn't match your setting, a cached copy is being served: clear Joomla's cache (**System → Clear Cache**) and your browser cache. Opening from the equal columns is always a click by design.
+**Panels switch on hover when set to Click (or the reverse).** In the browser's DevTools, inspect the `<section class="unf …">` element and find `data-unf-trigger` on the `<section class="unf …">` element. If it doesn't match your setting, a cached copy is being served: clear Joomla's cache (**System → Clear Cache**) and your browser cache. Opening from the equal columns is always a click by design.
+
+**Settings seem to be ignored.** All of Unfolder's attributes are prefixed `data-unf-*` so that other scripts leave them alone. Before 0.1.2 they weren't: a Bootstrap 4→5 compatibility script renamed `data-trigger` to `data-bs-trigger`, so the module never received its trigger setting. If a setting still doesn't take effect, inspect the section element and check that its `data-unf-*` attributes match your settings.
 
 **Labels wrap in the equal columns.** Shorten the labels, or reduce the panel count. 3–5 panels work best.
 
@@ -313,7 +315,7 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 ## File structure
 
 ```
-mod_unfolder-0.1.1.zip
+mod_unfolder-0.1.2.zip
 ├── mod_unfolder.xml              Manifest
 ├── services/provider.php         Service provider
 ├── src/
@@ -333,6 +335,10 @@ mod_unfolder-0.1.1.zip
 ```
 
 ## Changelog
+
+### 0.1.2 (2026-09)
+- Fix: the **Switching Between Panels** setting was ignored on sites where a Bootstrap 4→5 compatibility script renamed `data-trigger` to `data-bs-trigger`.
+- All Unfolder data attributes now use a `data-unf-` prefix (e.g. `data-unf-trigger`, `data-unf-src`), so Bootstrap shims and lazy-load scripts can't claim them. If you made a template override in 0.1.0 or 0.1.1, update its attribute names.
 
 ### 0.1.1 (2026-09)
 - "Desktop Trigger" renamed **Switching Between Panels** (Click / Hover), now defaulting to **Click**. Existing modules keep their saved setting.
