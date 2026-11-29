@@ -1,4 +1,4 @@
-/*! Unfolder v0.1.2 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.3 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 .unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);overflow:hidden;position:relative}
 .unf *,.unf *::before,.unf *::after{box-sizing:border-box}
 .unf-cover{background:var(--unf-cover,var(--unf-bg-base));inset:0;position:absolute}

@@ -107,13 +107,17 @@ class UnfolderHelper
             $style .= $name . ':' . $value . ';';
         }
 
-        $cover = null;
+        $cover         = null;
+        $coverGradient = '';
 
+        // Cover fallback order: cover image, cover gradient, first panel's image, first panel's gradient.
         if ($start === 'rest') {
-            $cover = $this->media((string) $params->get('cover', ''));
+            $cover         = $this->media((string) $params->get('cover', ''));
+            $coverGradient = $this->gradient($params, 'cover_');
 
-            if ($cover === null && !empty($panels[0]['image'])) {
-                $cover = $panels[0]['image'];
+            if ($cover === null && $coverGradient === '') {
+                $cover         = $panels[0]['image'] ?? null;
+                $coverGradient = $cover === null ? (string) ($panels[0]['gradient'] ?? '') : '';
             }
         }
 
@@ -131,6 +135,7 @@ class UnfolderHelper
             'breakpoint' => $this->clamp((int) $params->get('breakpoint', 768), 320, 1600),
             'heading'    => $this->oneOf((string) $params->get('heading', 'h2'), ['h1', 'h2', 'h3'], 'h2'),
             'cover'      => $cover,
+            'coverGradient' => $coverGradient,
             'coverPos'   => $this->oneOf((string) $params->get('cover_position', 'center'), self::POSITIONS, 'center'),
             'style'      => $style,
         ];
@@ -166,9 +171,37 @@ class UnfolderHelper
             'image'    => $image,
             'alt'      => (int) $p->get('image_decorative', 0) ? '' : trim((string) $p->get('image_alt', '')),
             'position' => $this->oneOf((string) $p->get('image_position', 'center'), self::POSITIONS, 'center'),
+            'gradient' => $this->gradient($p),
             'video'    => $this->video($p),
             'buttons'  => array_values(array_filter([$this->button($p, 1), $this->button($p, 2)])),
         ];
+    }
+
+    /**
+     * Builds a CSS gradient from validated hex colours only, so nothing but
+     * the gradient itself can reach the style attribute.
+     */
+    private function gradient(Registry $p, string $prefix = ''): string
+    {
+        if (!(int) $p->get($prefix . 'gradient', 0)) {
+            return '';
+        }
+
+        $start  = $this->color((string) $p->get($prefix . 'grad_c1', ''), '');
+        $middle = $this->color((string) $p->get($prefix . 'grad_c3', ''), '');
+        $end    = $this->color((string) $p->get($prefix . 'grad_c2', ''), '');
+
+        if ($start === '' || $end === '') {
+            return '';
+        }
+
+        $stops = implode(',', array_filter([$start, $middle, $end]));
+
+        if ((string) $p->get($prefix . 'grad_type', 'linear') === 'radial') {
+            return 'radial-gradient(circle at center,' . $stops . ')';
+        }
+
+        return 'linear-gradient(' . $this->clamp((int) $p->get($prefix . 'grad_angle', 160), 0, 360) . 'deg,' . $stops . ')';
     }
 
     /**

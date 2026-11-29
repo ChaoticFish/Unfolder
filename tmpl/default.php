@@ -50,11 +50,13 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     data-unf-l-sound-on="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_ON')); ?>"
     data-unf-l-sound-off="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_OFF')); ?>"
     style="<?php echo $e($s['style']); ?>">
-    <?php if ($rest && $s['cover']) : ?>
-        <div class="unf-cover" aria-hidden="true">
+    <?php if ($rest && ($s['cover'] || $s['coverGradient'] !== '')) : ?>
+        <div class="unf-cover" aria-hidden="true"<?php if ($s['coverGradient'] !== '') : ?> style="--unf-cover:<?php echo $e($s['coverGradient']); ?>"<?php endif; ?>>
+            <?php if ($s['cover']) : ?>
             <img src="<?php echo $e($s['cover']['url']); ?>" alt="" decoding="async" fetchpriority="high"
                 <?php if ($s['cover']['width']) : ?>width="<?php echo (int) $s['cover']['width']; ?>" height="<?php echo (int) $s['cover']['height']; ?>"<?php endif; ?>
                 style="object-position:<?php echo $e($s['coverPos']); ?>">
+            <?php endif; ?>
         </div>
     <?php endif; ?>
     <div class="unf-track">
@@ -68,7 +70,7 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
             $caps  = $file && $video['captions'] !== '';
             ?>
             <div class="unf-panel<?php echo $open ? ' is-active' : ''; ?>"<?php if ($caps) : ?> data-unf-captions="<?php echo $e($video['captionsDisplay']); ?>"<?php endif; ?>>
-                <div class="unf-media"<?php if ($embed) : ?> data-unf-embed="<?php echo $e($video['kind']); ?>" data-unf-embed-id="<?php echo $e($video['id']); ?>"<?php if ($video['hash'] !== '') : ?> data-unf-embed-hash="<?php echo $e($video['hash']); ?>"<?php endif; ?><?php endif; ?>>
+                <div class="unf-media"<?php if ($p['gradient'] !== '') : ?> style="--unf-bg:<?php echo $e($p['gradient']); ?>"<?php endif; ?><?php if ($embed) : ?> data-unf-embed="<?php echo $e($video['kind']); ?>" data-unf-embed-id="<?php echo $e($video['id']); ?>"<?php if ($video['hash'] !== '') : ?> data-unf-embed-hash="<?php echo $e($video['hash']); ?>"<?php endif; ?><?php endif; ?>>
                     <?php if ($p['image']) : ?>
                         <img src="<?php echo $e($p['image']['url']); ?>" alt="<?php echo $e($p['alt']); ?>" decoding="async"
                             <?php echo $open ? 'fetchpriority="high"' : 'loading="lazy"'; ?>

@@ -27,6 +27,18 @@
 		<option value="left bottom">MOD_UNFOLDER_POS_BOTTOM_LEFT</option>
 		<option value="right bottom">MOD_UNFOLDER_POS_BOTTOM_RIGHT</option>
 	</field>
+	<field name="gradient" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_GRADIENT_LABEL" description="MOD_UNFOLDER_P_GRADIENT_DESC">
+		<option value="0">JNO</option>
+		<option value="1">JYES</option>
+	</field>
+	<field name="grad_type" type="list" default="linear" label="MOD_UNFOLDER_GRAD_TYPE_LABEL" showon="gradient:1" validate="options">
+		<option value="linear">MOD_UNFOLDER_GRAD_LINEAR</option>
+		<option value="radial">MOD_UNFOLDER_GRAD_RADIAL</option>
+	</field>
+	<field name="grad_angle" type="number" default="160" min="0" max="360" step="5" filter="integer" label="MOD_UNFOLDER_GRAD_ANGLE_LABEL" description="MOD_UNFOLDER_GRAD_ANGLE_DESC" showon="gradient:1[AND]grad_type:linear"/>
+	<field name="grad_c1" type="color" default="#1f3a4a" label="MOD_UNFOLDER_GRAD_START_LABEL" showon="gradient:1"/>
+	<field name="grad_c3" type="color" default="" label="MOD_UNFOLDER_GRAD_MIDDLE_LABEL" showon="gradient:1"/>
+	<field name="grad_c2" type="color" default="#9fc6c1" label="MOD_UNFOLDER_GRAD_END_LABEL" showon="gradient:1"/>
 
 	<field name="spacer_video" type="spacer" label="MOD_UNFOLDER_P_SPACER_VIDEO"/>
 	<field name="video_source" type="list" default="none" label="MOD_UNFOLDER_P_VIDEO_SOURCE_LABEL" description="MOD_UNFOLDER_P_VIDEO_SOURCE_DESC" validate="options">

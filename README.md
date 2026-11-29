@@ -1,7 +1,7 @@
 # Unfolder
 
 **A lightweight hero accordion module for Joomla 5.4+ and Joomla 6.**
-By Chaotic Fish Design · Version 0.1.2 · GPL-2.0-or-later
+By Chaotic Fish Design · Version 0.1.3 · GPL-2.0-or-later
 
 Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover or click. Each panel can carry an image, a background video (media library file, direct URL, YouTube or Vimeo), a headline, short text and up to two buttons. It works with any template and does not rely on UIkit, Bootstrap, jQuery or any other framework.
 
@@ -40,6 +40,7 @@ Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover
 - **Adjustable open width:** the open panel's share of the hero (50–85%) plus a minimum strip width, both set with sliders.
 - **Click or hover** to switch between open panels on desktop (click by default). Touch devices always use tap.
 - **Mobile layouts:** stacked bars that expand on tap, or a swipe row of full cards. The breakpoint is configurable.
+- **Gradient backgrounds** for any panel and for the cover: linear or radial, 2–3 colours, any angle. They fill panels that have no image and double as placeholders while images load.
 - **Background video** from the media library, a direct HTTPS file URL, YouTube or Vimeo, loaded only when its panel first opens.
 - **Optional sound and WebVTT captions** for media-library and direct-URL videos.
 - **Accessible by default:** real buttons, keyboard navigation, focus handling, reduced-motion support and a pause control for auto-rotation.
@@ -83,7 +84,7 @@ Then open `http://localhost:8000/unfolder-demo.html`. On macOS or Linux, use `py
 ## Installation
 
 1. In Joomla administrator go to **System → Install → Extensions**.
-2. Upload `mod_unfolder-0.1.2.zip`.
+2. Upload `mod_unfolder-0.1.3.zip`.
 3. Go to **Content → Site Modules → New → Unfolder**.
 
 The installer copies the module to `modules/mod_unfolder` and its assets to `media/mod_unfolder`.
@@ -111,6 +112,7 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 | Image | Background image. It is also used as the video poster. |
 | Decorative Image / Alt Text | Mark the image as decorative when it adds no information; otherwise describe it. |
 | Image Focus Point | Which part of the image stays visible when it is cropped into a narrow strip or the open panel. |
+| Background Gradient | Linear or radial; start, end and optional middle colour; angle for linear (0 = bottom to top, 90 = left to right, 180 = top to bottom). Fills the panel when there is no image or video, and shows behind the image while it loads. |
 | Video Source | None, Media library file, Direct file URL, YouTube or Vimeo. See [Video sources](#video-sources). |
 | Allow Sound | Media library and URL videos only. Adds a speaker button to the open panel. |
 | Captions File (.vtt) | WebVTT captions for media library and URL videos. See [Sound and captions](#sound-and-captions). |
@@ -125,6 +127,7 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 | Switching Between Panels | Click | How visitors move between panels once one is open. *Click* switches only when a strip is clicked; *Hover* switches as the mouse moves over a strip. Opening a panel from the equal columns is always a click, so the layout doesn't jump as the mouse passes over it. |
 | Auto-rotate (seconds) | 0 (off) | For *One panel open* only. Pauses on hover or focus, stops when a visitor clicks, and is disabled for visitors who prefer reduced motion. A pause/play button appears automatically. |
 | Cover Image / Cover Focus Point | — | For *All equal*. Spans all columns while nothing is open. |
+| Cover Gradient | Off | Same options as the panel gradient. If there is no cover image or cover gradient, the cover uses the first panel's image, then the first panel's gradient. |
 
 ### Appearance tab
 
@@ -315,7 +318,7 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 ## File structure
 
 ```
-mod_unfolder-0.1.2.zip
+mod_unfolder-0.1.3.zip
 ├── mod_unfolder.xml              Manifest
 ├── services/provider.php         Service provider
 ├── src/
@@ -335,6 +338,10 @@ mod_unfolder-0.1.2.zip
 ```
 
 ## Changelog
+
+### 0.1.3 (2026-09)
+- **Gradient backgrounds** for panels and the cover: linear or radial, start/end colours plus an optional middle colour, and an angle. Colours are validated as hex values before output.
+- Cover fallback order: cover image, cover gradient, first panel image, first panel gradient.
 
 ### 0.1.2 (2026-09)
 - Fix: the **Switching Between Panels** setting was ignored on sites where a Bootstrap 4→5 compatibility script renamed `data-trigger` to `data-bs-trigger`.
