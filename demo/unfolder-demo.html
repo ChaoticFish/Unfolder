@@ -6,7 +6,7 @@
 <title>Unfolder demo · Chaotic Fish Design</title>
 <!-- Module CSS (identical to media/css/unfolder.css) -->
 <style>
-/*! Unfolder v1.0.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v1.1.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 .unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-overlay:1;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);container-type:inline-size;overflow:hidden;position:relative}
 .unf *,.unf *::before,.unf *::after{box-sizing:border-box}
 .unf-cover{background:var(--unf-cover,var(--unf-bg-base));inset:0;position:absolute}
@@ -74,9 +74,9 @@
 .unf-captions[hidden]{display:none}
 .unf--content-bottom-center .unf-content,.unf--content-center .unf-content{left:50%;text-align:center}
 .unf--content-bottom-center .unf-content{transform:translate(-50%,1.5rem)}
-.unf--content-bottom-center .unf-panel.is-active .unf-content{transform:translate(-50%,0)}
+.unf-panel.unf--content-bottom-center.is-active .unf-content{transform:translate(-50%,0)}
 .unf--content-center .unf-content{bottom:auto;top:50%;transform:translate(-50%,calc(-50% + 1.5rem))}
-.unf--content-center .unf-panel.is-active .unf-content{transform:translate(-50%,-50%)}
+.unf-panel.unf--content-center.is-active .unf-content{transform:translate(-50%,-50%)}
 .unf--content-bottom-center .unf-text,.unf--content-center .unf-text{margin-left:auto;margin-right:auto}
 .unf--content-bottom-center .unf-actions,.unf--content-center .unf-actions{justify-content:center}
 .unf.is-mobile .unf-content{width:100%}
@@ -96,8 +96,15 @@
 .unf.is-mobile.unf--swipe .unf-panel{flex:0 0 88%;scroll-snap-align:center}
 .unf.is-mobile.unf--swipe .unf-tab,.unf.is-mobile.unf--swipe .unf-close{display:none}
 .unf.is-mobile.unf--swipe .unf-content{opacity:1;pointer-events:auto;transform:none}
-.unf.is-mobile.unf--content-bottom-center .unf-content,.unf.is-mobile.unf--content-center .unf-content{bottom:0;left:0;top:auto;transform:translateY(1.5rem)}
-.unf.is-mobile.unf--content-bottom-center .unf-panel.is-active .unf-content,.unf.is-mobile.unf--content-center .unf-panel.is-active .unf-content,.unf.is-mobile.unf--swipe.unf--content-bottom-center .unf-content,.unf.is-mobile.unf--swipe.unf--content-center .unf-content{transform:none}
+.unf.is-mobile .unf--content-bottom-center .unf-content,.unf.is-mobile .unf--content-center .unf-content{bottom:0;left:0;top:auto;transform:translateY(1.5rem)}
+.unf.is-mobile .unf-panel.unf--content-bottom-center.is-active .unf-content,.unf.is-mobile .unf-panel.unf--content-center.is-active .unf-content,.unf.is-mobile.unf--swipe .unf--content-bottom-center .unf-content,.unf.is-mobile.unf--swipe .unf--content-center .unf-content{transform:none}
+.unf-dots{display:none}
+.unf.is-mobile.unf--swipe .unf-dots{display:flex;gap:.25rem;justify-content:center;padding:.375rem 0}
+.unf-dot{align-items:center;background:none;border:0;cursor:pointer;display:flex;height:1.5rem;justify-content:center;padding:0;width:1.5rem}
+.unf-dot::before{background:rgb(255 255 255/.55);border-radius:999px;content:"";height:.5rem;transition:background-color .2s,width .2s;width:.5rem}
+.unf-dot:hover::before{background:var(--unf-text)}
+.unf-dot[aria-current]::before{background:var(--unf-accent);width:1.25rem}
+.unf-dot:focus-visible{border-radius:999px;outline:3px solid var(--unf-accent);outline-offset:-2px}
 @keyframes unf-progress {
   from { width: 0; }
   to { width: 100%; }
@@ -105,8 +112,21 @@
 @media (prefers-reduced-motion: reduce) {
   .unf-panel,.unf-content,.unf-label,.unf-teaser,.unf-plus,.unf-media,.unf-media img,.unf-media video,.unf-media iframe{transition:none!important}
   .unf-media img,.unf-media video{transform:none!important}
-  .unf-playback,.unf-sound,.unf-toggle{transition:none!important}
+  .unf-playback,.unf-sound,.unf-toggle,.unf-dot::before{transition:none!important}
   .unf-playback:hover,.unf-sound:hover,.unf-toggle:hover,.unf-playback:active,.unf-sound:active,.unf-toggle:active{transform:none}
+}
+@media print {
+  .unf{background:none!important;border:0;border-radius:0;color:#000;overflow:visible}
+  .unf-cover,.unf-media,.unf-tab,.unf-close,.unf-controls,.unf-captions,.unf-progress,.unf-toggle,.unf-dots{display:none!important}
+  .unf-track{display:block;height:auto!important;overflow:visible!important}
+  .unf-panel{border:0!important;border-top:1px solid #999!important;break-inside:avoid;height:auto!important;min-width:0;overflow:visible;padding:.75rem 0}
+  .unf-panel:first-child{border-top:0!important}
+  .unf-content{left:auto!important;opacity:1!important;padding:0;position:static;text-align:left!important;transform:none!important;width:auto}
+  .unf-title{font-size:1.4rem;margin:0 0 .35rem}
+  .unf-kicker,.unf-text{margin-left:0!important;opacity:1}
+  .unf-actions{display:block}
+  .unf-btn{background:none!important;border:0;border-radius:0;color:#000!important;display:block;font-weight:600;padding:0;text-decoration:underline}
+  .unf-btn::after{content:" (" attr(href) ")";font-weight:400}
 }
 </style>
 <!-- Demo-only CSS -->
@@ -169,14 +189,16 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 <p class="demo-log" id="demo-log" aria-live="off">Analytics events: open or close a panel…</p>
 
 <div class="demo-note">
-  <p><strong>Unfolder v1.0.1 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
+  <p><strong>Unfolder v1.1.0 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
   <p>The demo is a made-up open-air film night. Each of the first four panels shows a different option:</p>
   <ul>
     <li><strong>Meadow:</strong> no video, just a radial gradient background.</li>
     <li><strong>Garden:</strong> a direct MP4 file with WebVTT captions set to <em>Always</em>.</li>
-    <li><strong>Film:</strong> YouTube with <strong>Allow Sound</strong>, so it gets a speaker button.</li>
-    <li><strong>Cast:</strong> Vimeo, which always plays silently.</li>
+    <li><strong>Film:</strong> YouTube with <strong>Allow Sound</strong>, so it gets a speaker button. It loops 1:00 to 1:20 only (<strong>Loop From</strong> / <strong>Loop Until</strong>).</li>
+    <li><strong>Cast:</strong> Vimeo, which always plays silently. It loops 2:00 to 2:20.</li>
+    <li><strong>Stars</strong> (set Panels to 5 or more): its own Text Position and lighter shading, whatever the bar above says.</li>
   </ul>
+  <p>Scroll the hero out of view and videos pause, as does auto-rotate; scroll back and they carry on. With <strong>Data Saver</strong> on (Chrome on Android, or <code>prefers-reduced-data</code>), videos wait for the play button. Print the page to see the panels as a plain list. In the Swipe row on mobile, the dots under the row show where you are and can be tapped.</p>
   <p>Every video panel has a <strong>pause/play button</strong>. Panels five to seven use linear and radial gradients; set Panels to 7 to see them all.</p>
   <p><strong>YouTube needs a web server.</strong> Opened straight from your drive (file://), YouTube refuses to play (Error 153) because no referrer is sent. Run <code>py -m http.server 8000</code> in this folder and open <code>http://localhost:8000/unfolder-demo.html</code>.</p>
   <p><strong>Link to a panel:</strong> <a href="#film">#film</a> or <a href="#stars">#stars</a> open that panel straight from a link. The dark bar under the hero shows the analytics event each open or close fires.</p>
@@ -185,28 +207,42 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 
 <!-- Module JS (identical to media/js/unfolder.js) -->
 <script>
-/*! Unfolder v1.0.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v1.1.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
   const FINE = matchMedia("(hover: hover) and (pointer: fine)");
+  const LESS_DATA = matchMedia("(prefers-reduced-data: reduce)");
+
+  // Data Saver (Chrome/Android "Save-Data", or the newer reduced-data preference).
+  const saveData = () => !!((navigator.connection && navigator.connection.saveData) || LESS_DATA.matches);
+
+  // Seconds from data-unf-loop-start / -end (0 = not set).
+  const secs = (v) => { const n = parseFloat(v); return n > 0 && isFinite(n) ? n : 0; };
 
   // Background embeds. IDs are validated again here before any iframe is built.
   const EMBED = {
     youtube: {
       origin: "https://www.youtube-nocookie.com",
       ok: (d) => /^[\w-]{6,20}$/.test(d.unfEmbedId),
-      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1${d.unfEmbedCc === "1" ? "&cc_load_policy=1" : ""}`,
+      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1${d.unfEmbedCc === "1" ? "&cc_load_policy=1" : ""}${secs(d.unfLoopStart) ? "&start=" + Math.floor(secs(d.unfLoopStart)) : ""}${secs(d.unfLoopEnd) ? "&end=" + Math.ceil(secs(d.unfLoopEnd)) : ""}`,
       play: (on) => ({ event: "command", func: on ? "playVideo" : "pauseVideo", args: [] }),
-      sound: (on) => ({ event: "command", func: on ? "unMute" : "mute", args: [] })
+      sound: (on) => ({ event: "command", func: on ? "unMute" : "mute", args: [] }),
+      // Loop sections: ask the player to report its time, and jump back when it passes the end.
+      listen: () => ({ event: "listening", id: 1, channel: "widget" }),
+      seek: (t) => ({ event: "command", func: "seekTo", args: [t, true] }),
+      time: (m) => m && m.event === "infoDelivery" && m.info && typeof m.info.currentTime === "number" ? m.info.currentTime : null
     },
     vimeo: {
       origin: "https://player.vimeo.com",
       ok: (d) => /^\d+$/.test(d.unfEmbedId) && (!d.unfEmbedHash || /^[a-f0-9]+$/i.test(d.unfEmbedHash)),
-      url: (d) => `https://player.vimeo.com/video/${d.unfEmbedId}?background=1&autoplay=1&loop=1&muted=1&dnt=1${d.unfEmbedHash ? "&h=" + d.unfEmbedHash : ""}`,
+      url: (d) => `https://player.vimeo.com/video/${d.unfEmbedId}?background=1&autoplay=1&loop=1&muted=1&dnt=1${d.unfEmbedHash ? "&h=" + d.unfEmbedHash : ""}${secs(d.unfLoopStart) ? "#t=" + Math.floor(secs(d.unfLoopStart)) + "s" : ""}`,
       play: (on) => ({ method: on ? "play" : "pause" }),
-      sound: null // Vimeo's background mode is always muted.
+      sound: null, // Vimeo's background mode is always muted.
+      listen: () => ({ method: "addEventListener", value: "timeupdate" }),
+      seek: (t) => ({ method: "setCurrentTime", value: t }),
+      time: (m) => m && m.event === "timeupdate" && m.data && typeof m.data.seconds === "number" ? m.data.seconds : null
     }
   };
 
@@ -231,9 +267,13 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
     const wrap = (i) => (i + panels.length) % panels.length;
     const isSwipe = () => mq.matches && root.classList.contains("unf--swipe");
 
+    const saver = root.dataset.unfSaveData === "1";
+
     let active = restMode ? -1 : Math.max(0, Math.min(parseInt(root.dataset.unfActive, 10) || 0, panels.length - 1));
     let hoverTimer = 0;
     let playing = false;
+    let offscreen = false; // the whole hero is scrolled out of view
+    const away = () => offscreen || document.hidden;
 
     root.classList.add("unf--" + (root.dataset.unfMobile === "swipe" ? "swipe" : "stack"));
     if (restMode) root.classList.add("unf--rest-mode");
@@ -276,13 +316,53 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
       f.setAttribute("aria-hidden", "true");
       f.allow = "autoplay; fullscreen; picture-in-picture";
       f.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube requires a referrer (Error 153 without it).
-      f.addEventListener("load", () => setTimeout(() => {
-        f.classList.add("is-loaded");
-        if (p.classList.contains("is-sound") && x.e.sound) post(x, x.e.sound(true)); // sound was requested before the player was ready
-      }, 700), { once: true });
+      f.addEventListener("load", () => {
+        if (loopOf(x.m)) [0, 400, 1500].forEach((ms) => setTimeout(() => post(x, x.e.listen()), ms)); // players can miss the first one
+        setTimeout(() => {
+          f.classList.add("is-loaded");
+          if (p.classList.contains("is-sound") && x.e.sound) post(x, x.e.sound(true)); // sound was requested before the player was ready
+          if (!p.classList.contains("is-active") || away() || userPaused(p)) post(x, x.e.play(false)); // closed or scrolled away while loading
+        }, 700);
+      }, { once: true });
       x.m.appendChild(f);
       return true;
     }
+
+    /* ---------- Loop a section: Loop From / Loop Until ---------- */
+
+    // { start, end } in seconds, or null when the panel plays the whole video.
+    function loopOf(m) {
+      const start = secs(m.dataset.unfLoopStart);
+      const end = secs(m.dataset.unfLoopEnd);
+      return start || end ? { start, end: end > start ? end : 0 } : null;
+    }
+
+    // Keeps a playing position inside the section; returns a time to jump to, or null.
+    function loopJump(lp, t) {
+      if (lp.end && t >= lp.end - 0.15) return lp.start;
+      if (lp.start && t < lp.start - 1) return lp.start; // the player looped back to 0:00 on its own
+      return null;
+    }
+
+    function loopFile(v, lp) {
+      if (lp.start) v.loop = false; // "ended" brings it back to the start of the section, not 0:00
+      const toStart = () => { try { v.currentTime = lp.start; } catch (e) { /* not seekable yet */ } };
+      v.addEventListener("loadedmetadata", () => { if (lp.start && v.currentTime < lp.start) toStart(); });
+      v.addEventListener("timeupdate", () => { if (loopJump(lp, v.currentTime) !== null) toStart(); });
+      v.addEventListener("ended", () => { toStart(); play(v); });
+    }
+
+    window.addEventListener("message", (e) => {
+      const p = panels.find((q) => { const f = q.querySelector(".unf-media iframe"); return f && f.contentWindow === e.source; });
+      const x = p && embedOf(p);
+      const lp = x && e.origin === x.e.origin && loopOf(x.m);
+      if (!lp) return;
+      let m = e.data;
+      if (typeof m === "string") { try { m = JSON.parse(m); } catch (err) { return; } }
+      const t = x.e.time(m);
+      const to = t === null ? null : loopJump(lp, t);
+      if (to !== null) post(x, x.e.seek(to));
+    });
 
     /* ---------- Pause / play and sound controls ---------- */
 
@@ -296,6 +376,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 
     function resume(p) {
       delete p.dataset.unfUserPaused;
+      p.dataset.unfStarted = "1"; // pressed play: Data Saver no longer holds this panel back
       const v = p.querySelector(".unf-media video");
       const x = embedOf(p);
       if (v) { loadVideo(p, v); play(v); }
@@ -340,6 +421,8 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
           tr.track.addEventListener("cuechange", () => renderCaptions(p));
         }
       }
+      const lp = loopOf(p.querySelector(".unf-media"));
+      if (lp) loopFile(v, lp);
       v.addEventListener("play", () => setPausedUI(p, false));
       v.addEventListener("pause", () => setPausedUI(p, true));
       v.querySelectorAll("source[data-unf-src]").forEach((s) => { s.src = s.dataset.unfSrc; });
@@ -359,21 +442,30 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
         return;
       }
 
-      // Autoplay unless the visitor paused this panel, or prefers reduced motion (then the play button starts it).
-      const go = !userPaused(p) && (!RM.matches || p.classList.contains("is-sound"));
+      // Data Saver: nothing is downloaded until the visitor presses play (the image or gradient shows meanwhile).
+      const held = saver && saveData() && !p.dataset.unfStarted;
+
+      // Autoplay unless the visitor paused this panel, prefers reduced motion (then the play button starts it),
+      // or the hero is off-screen / the tab is hidden (it starts again when it comes back).
+      const wanted = !held && !userPaused(p) && (!RM.matches || p.classList.contains("is-sound"));
+      const go = wanted && !away();
       if (v) {
-        loadVideo(p, v);
+        if (!held) loadVideo(p, v);
         if (go) play(v);
+        else if (!v.paused) v.pause();
       } else if (go && !ensureIframe(x, p)) {
         post(x, x.e.play(true));
+      } else if (!go) {
+        post(x, x.e.play(false));
       }
-      setPausedUI(p, !go);
+      setPausedUI(p, !wanted); // off-screen isn't a pause the visitor has to undo
+
       renderCaptions(p);
     }
 
     /* ---------- Events for analytics ----------
        document.addEventListener("unfolder:open", (e) => console.log(e.detail));
-       detail = { id, index, label, source }  source: click | hover | keyboard | auto | swipe | link | close */
+       detail = { id, index, label, source }  source: click | hover | keyboard | auto | swipe | dot | link | close */
     const emit = (name, i, source) => root.dispatchEvent(new CustomEvent("unfolder:" + name, {
       bubbles: true,
       detail: { id: root.id, index: i, label: tabs[i] ? tabs[i].getAttribute("aria-label") || "" : "", source }
@@ -394,6 +486,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
         const c = p.querySelector(".unf-content");
         if (c) c.inert = sw ? false : !on;
         media(p, on);
+        if (dots[n]) { if (on) dots[n].setAttribute("aria-current", "true"); else dots[n].removeAttribute("aria-current"); }
       });
       if (focus && i >= 0) tabs[i].focus();
       if (source && source !== "init" && i !== prev) {
@@ -425,7 +518,36 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
       }
     }
 
-    const hold = (on) => root.classList.toggle("is-hold", on);
+    // Rotation waits while the visitor is pointing at or inside the hero, or can't see it.
+    let pointing = false;
+    let focused = false;
+    const hold = () => root.classList.toggle("is-hold", pointing || focused || away());
+
+    // Off-screen or hidden tab: hold the rotation and pause the open panel's video; resume when it's back.
+    function seen() {
+      hold();
+      if (active >= 0) media(panels[active], true);
+    }
+
+    /* ---------- Swipe-row position dots ---------- */
+
+    let dots = [];
+    if (root.dataset.unfMobile === "swipe" && panels.length > 1) {
+      const nav = document.createElement("div");
+      nav.className = "unf-dots";
+      nav.setAttribute("role", "group");
+      nav.setAttribute("aria-label", text("Dots", "Choose a panel"));
+      dots = panels.map((p, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "unf-dot";
+        b.setAttribute("aria-label", text("Dot", "%1$s (%2$s of %3$s)").replace("%1$s", tabs[i].getAttribute("aria-label") || "").replace("%2$s", i + 1).replace("%3$s", panels.length));
+        b.addEventListener("click", () => { setPlaying(false); activate(i, false, "dot"); centre(i); });
+        nav.appendChild(b);
+        return b;
+      });
+      track.after(nav);
+    }
 
     /* ---------- Events ---------- */
 
@@ -479,11 +601,11 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
       if (isSwipe()) centre(n);
     });
 
-    root.addEventListener("mouseenter", () => hold(true));
-    root.addEventListener("mouseleave", () => hold(root.contains(document.activeElement)));
-    root.addEventListener("focusin", () => hold(true));
-    root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) hold(root.matches(":hover")); });
-    document.addEventListener("visibilitychange", () => hold(document.hidden || root.matches(":hover")));
+    root.addEventListener("mouseenter", () => { pointing = true; hold(); });
+    root.addEventListener("mouseleave", () => { pointing = false; hold(); });
+    root.addEventListener("focusin", () => { focused = true; hold(); });
+    root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) { focused = false; hold(); } });
+    document.addEventListener("visibilitychange", seen);
     if (toggle) toggle.addEventListener("click", () => setPlaying(!playing));
 
     if ("IntersectionObserver" in window) {
@@ -497,6 +619,11 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
         });
       }, { root: track, threshold: 0.6 });
       panels.forEach((p) => io.observe(p));
+
+      new IntersectionObserver((entries) => {
+        const out = !entries[entries.length - 1].isIntersecting;
+        if (out !== offscreen) { offscreen = out; seen(); }
+      }).observe(root);
     }
 
     function layout() {
@@ -544,9 +671,9 @@ const VTT=URL.createObjectURL(new Blob(["WEBVTT\n\n00:00.000 --> 00:02.500\nWelc
 const DATA=[
   {label:"Meadow",kicker:"Friday nights",title:"Meadow Nights",text:"A big screen, a field of blankets and a sky that does most of the work. Every Friday, once the sun gives up.",btn:"Get tickets",btn2:"What's on",bg:"radial-gradient(circle at center,#5d7a3e,#2f4a2a 55%,#121f17)"},
   {label:"Garden",kicker:"Before the film",title:"Wander the garden",text:"The gates open at seven. Walk the flower beds while the light is still good. Captions on this clip are set to always show.",btn:"Garden map",btn2:"Learn more",bg:"linear-gradient(160deg,#2c3a1f,#5c7a3a 55%,#c2d49a)",video:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",captions:VTT,capDisplay:"always"},
-  {label:"Film",kicker:"Now showing",title:"Big Buck Bunny",text:"Blender's 2008 open movie: a gentle giant of a rabbit, three rodents who pick the wrong fight, and ten minutes of well-earned revenge. No dialogue, so turn the sound up for the score.",btn:"Book a blanket",btn2:"About the film",bg:"linear-gradient(160deg,#1f3a4a,#3e7383 55%,#9fc6c1)",embed:{provider:"youtube",id:"aqz-KE-bpKQ"},sound:true},
-  {label:"Cast",kicker:"Meet the meadow",title:"One bunny, three troublemakers",text:"Frank the flying squirrel, Rinky the red squirrel and Gimera the chinchilla bully the wrong neighbour. Same film, playing silently here as a Vimeo background loop.",btn:"Character notes",btn2:"Learn more",bg:"linear-gradient(160deg,#3a2f22,#7a6444 55%,#d3bf93)",embed:{provider:"vimeo",id:"1084537"}},
-  {label:"Stars",kicker:"After the credits",title:"Lights out, eyes up",text:"The projector goes dark at ten and the telescope comes out. No streetlights for miles.",btn:"Star chart",btn2:"Learn more",bg:"radial-gradient(circle at center,#2a3570,#141a3d 55%,#07091c)"},
+  {label:"Film",kicker:"Now showing",title:"Big Buck Bunny",text:"Blender's 2008 open movie: a gentle giant of a rabbit, three rodents who pick the wrong fight, and ten minutes of well-earned revenge. No dialogue, so turn the sound up for the score.",btn:"Book a blanket",btn2:"About the film",bg:"linear-gradient(160deg,#1f3a4a,#3e7383 55%,#9fc6c1)",embed:{provider:"youtube",id:"aqz-KE-bpKQ"},sound:true,loop:[60,80]},
+  {label:"Cast",kicker:"Meet the meadow",title:"One bunny, three troublemakers",text:"Frank the flying squirrel, Rinky the red squirrel and Gimera the chinchilla bully the wrong neighbour. Same film, playing silently here as a Vimeo background loop.",btn:"Character notes",btn2:"Learn more",bg:"linear-gradient(160deg,#3a2f22,#7a6444 55%,#d3bf93)",embed:{provider:"vimeo",id:"1084537"},loop:[120,140]},
+  {label:"Stars",kicker:"After the credits",title:"Lights out, eyes up",text:"The projector goes dark at ten and the telescope comes out. No streetlights for miles. This panel has its own Text Position (centre) and lighter shading.",pos:"center",shade:.6,btn:"Star chart",btn2:"Learn more",bg:"radial-gradient(circle at center,#2a3570,#141a3d 55%,#07091c)"},
   {label:"Picnic",kicker:"Bring your own",title:"Pack a basket",text:"Blankets, baskets and folding chairs welcome. Carrots strongly encouraged.",btn:"What to bring",btn2:"Learn more",bg:"linear-gradient(200deg,#43261d,#8e4f3a 55%,#e0a57e)"},
   {label:"Map",kicker:"Getting here",title:"Follow the lanterns",text:"Park by the barn and follow the lanterns down the hill. The field is a short walk on grass, so bring sensible shoes.",btn:"Map and parking",btn2:"Learn more",bg:"linear-gradient(120deg,#2b1d2e,#624468 55%,#c7a3c9)"}
 ];
@@ -559,10 +686,12 @@ function build(o){
   const panels=DATA.slice(0,o.count).map((d,i)=>{
     const h=i===0?"h1":"h2",open=!rest&&i===0,slug=d.label.toLowerCase().replace(/[^a-z0-9]+/g,"-");
     const embed=d.embed?` data-unf-embed="${d.embed.provider}" data-unf-embed-id="${esc(d.embed.id)}"`:"";
+    const loop=d.loop?` data-unf-loop-start="${d.loop[0]}" data-unf-loop-end="${d.loop[1]}"`:"";
+    const pos=d.pos||o.pos;
     const track=d.captions?`<track kind="captions" data-unf-src="${esc(d.captions)}" srclang="en" label="Captions">`:"";
     const video=d.video?`<video muted loop playsinline preload="none" aria-hidden="true"><source data-unf-src="${esc(d.video)}" type="video/mp4">${track}</video>`:"";
-    return `<div class="unf-panel${open?" is-active":""}" id="${slug}" data-unf-anchor="${slug}"${d.captions?` data-unf-captions="${d.capDisplay||"sound"}"`:""}>
-      <div class="unf-media" style="--unf-bg:${d.bg}"${embed}>${video}</div>
+    return `<div class="unf-panel${pos!=="bottom-left"?" unf--content-"+pos:""}${open?" is-active":""}" id="${slug}" data-unf-anchor="${slug}"${d.captions?` data-unf-captions="${d.capDisplay||"sound"}"`:""}${d.shade!==undefined?` style="--unf-overlay:${d.shade}"`:""}>
+      <div class="unf-media" style="--unf-bg:${d.bg}"${embed}${loop}>${video}</div>
       <button class="unf-tab" type="button" id="${id}-t${i}" aria-controls="${id}-c${i}" aria-expanded="${open}" aria-label="${esc(d.label)}">
         <span class="unf-label">${esc(d.label)}</span>
         <span class="unf-teaser"><span class="unf-teaser-kicker">${esc(d.kicker)}</span><span class="unf-teaser-title">${esc(d.label)}</span><span class="unf-plus" aria-hidden="true"></span></span>
@@ -579,7 +708,7 @@ function build(o){
       <span class="unf-progress" aria-hidden="true"></span>
     </div>`;
   }).join("");
-  return `<section class="unf${o.pos!=="bottom-left"?" unf--content-"+o.pos:""}" aria-label="Meadow Nights" data-unf-start="${o.start}" data-unf-trigger="${o.trigger}" data-unf-mobile="${o.mobile}" data-unf-breakpoint="768" data-unf-autoplay="${o.autoplay?6000:0}" data-unf-active="0" style="--unf-cover:${COVER};--unf-open:${o.open/100};--unf-overlay:${o.overlay/100};--unf-duration:${{snappy:".4s",normal:".6s",relaxed:".9s"}[o.speed]}">
+  return `<section class="unf" aria-label="Meadow Nights" data-unf-save-data="1" data-unf-start="${o.start}" data-unf-trigger="${o.trigger}" data-unf-mobile="${o.mobile}" data-unf-breakpoint="768" data-unf-autoplay="${o.autoplay?6000:0}" data-unf-active="0" style="--unf-cover:${COVER};--unf-open:${o.open/100};--unf-overlay:${o.overlay/100};--unf-duration:${{snappy:".4s",normal:".6s",relaxed:".9s"}[o.speed]}">
     ${rest?'<div class="unf-cover" aria-hidden="true"></div>':""}
     <div class="unf-track">${panels}</div>
     <button class="unf-toggle" type="button" hidden></button>

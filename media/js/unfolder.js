@@ -1,25 +1,39 @@
-/*! Unfolder v1.0.1 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v1.1.0 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
   const RM = matchMedia("(prefers-reduced-motion: reduce)");
   const FINE = matchMedia("(hover: hover) and (pointer: fine)");
+  const LESS_DATA = matchMedia("(prefers-reduced-data: reduce)");
+
+  // Data Saver (Chrome/Android "Save-Data", or the newer reduced-data preference).
+  const saveData = () => !!((navigator.connection && navigator.connection.saveData) || LESS_DATA.matches);
+
+  // Seconds from data-unf-loop-start / -end (0 = not set).
+  const secs = (v) => { const n = parseFloat(v); return n > 0 && isFinite(n) ? n : 0; };
 
   // Background embeds. IDs are validated again here before any iframe is built.
   const EMBED = {
     youtube: {
       origin: "https://www.youtube-nocookie.com",
       ok: (d) => /^[\w-]{6,20}$/.test(d.unfEmbedId),
-      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1${d.unfEmbedCc === "1" ? "&cc_load_policy=1" : ""}`,
+      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1${d.unfEmbedCc === "1" ? "&cc_load_policy=1" : ""}${secs(d.unfLoopStart) ? "&start=" + Math.floor(secs(d.unfLoopStart)) : ""}${secs(d.unfLoopEnd) ? "&end=" + Math.ceil(secs(d.unfLoopEnd)) : ""}`,
       play: (on) => ({ event: "command", func: on ? "playVideo" : "pauseVideo", args: [] }),
-      sound: (on) => ({ event: "command", func: on ? "unMute" : "mute", args: [] })
+      sound: (on) => ({ event: "command", func: on ? "unMute" : "mute", args: [] }),
+      // Loop sections: ask the player to report its time, and jump back when it passes the end.
+      listen: () => ({ event: "listening", id: 1, channel: "widget" }),
+      seek: (t) => ({ event: "command", func: "seekTo", args: [t, true] }),
+      time: (m) => m && m.event === "infoDelivery" && m.info && typeof m.info.currentTime === "number" ? m.info.currentTime : null
     },
     vimeo: {
       origin: "https://player.vimeo.com",
       ok: (d) => /^\d+$/.test(d.unfEmbedId) && (!d.unfEmbedHash || /^[a-f0-9]+$/i.test(d.unfEmbedHash)),
-      url: (d) => `https://player.vimeo.com/video/${d.unfEmbedId}?background=1&autoplay=1&loop=1&muted=1&dnt=1${d.unfEmbedHash ? "&h=" + d.unfEmbedHash : ""}`,
+      url: (d) => `https://player.vimeo.com/video/${d.unfEmbedId}?background=1&autoplay=1&loop=1&muted=1&dnt=1${d.unfEmbedHash ? "&h=" + d.unfEmbedHash : ""}${secs(d.unfLoopStart) ? "#t=" + Math.floor(secs(d.unfLoopStart)) + "s" : ""}`,
       play: (on) => ({ method: on ? "play" : "pause" }),
-      sound: null // Vimeo's background mode is always muted.
+      sound: null, // Vimeo's background mode is always muted.
+      listen: () => ({ method: "addEventListener", value: "timeupdate" }),
+      seek: (t) => ({ method: "setCurrentTime", value: t }),
+      time: (m) => m && m.event === "timeupdate" && m.data && typeof m.data.seconds === "number" ? m.data.seconds : null
     }
   };
 
@@ -44,9 +58,13 @@
     const wrap = (i) => (i + panels.length) % panels.length;
     const isSwipe = () => mq.matches && root.classList.contains("unf--swipe");
 
+    const saver = root.dataset.unfSaveData === "1";
+
     let active = restMode ? -1 : Math.max(0, Math.min(parseInt(root.dataset.unfActive, 10) || 0, panels.length - 1));
     let hoverTimer = 0;
     let playing = false;
+    let offscreen = false; // the whole hero is scrolled out of view
+    const away = () => offscreen || document.hidden;
 
     root.classList.add("unf--" + (root.dataset.unfMobile === "swipe" ? "swipe" : "stack"));
     if (restMode) root.classList.add("unf--rest-mode");
@@ -89,13 +107,53 @@
       f.setAttribute("aria-hidden", "true");
       f.allow = "autoplay; fullscreen; picture-in-picture";
       f.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube requires a referrer (Error 153 without it).
-      f.addEventListener("load", () => setTimeout(() => {
-        f.classList.add("is-loaded");
-        if (p.classList.contains("is-sound") && x.e.sound) post(x, x.e.sound(true)); // sound was requested before the player was ready
-      }, 700), { once: true });
+      f.addEventListener("load", () => {
+        if (loopOf(x.m)) [0, 400, 1500].forEach((ms) => setTimeout(() => post(x, x.e.listen()), ms)); // players can miss the first one
+        setTimeout(() => {
+          f.classList.add("is-loaded");
+          if (p.classList.contains("is-sound") && x.e.sound) post(x, x.e.sound(true)); // sound was requested before the player was ready
+          if (!p.classList.contains("is-active") || away() || userPaused(p)) post(x, x.e.play(false)); // closed or scrolled away while loading
+        }, 700);
+      }, { once: true });
       x.m.appendChild(f);
       return true;
     }
+
+    /* ---------- Loop a section: Loop From / Loop Until ---------- */
+
+    // { start, end } in seconds, or null when the panel plays the whole video.
+    function loopOf(m) {
+      const start = secs(m.dataset.unfLoopStart);
+      const end = secs(m.dataset.unfLoopEnd);
+      return start || end ? { start, end: end > start ? end : 0 } : null;
+    }
+
+    // Keeps a playing position inside the section; returns a time to jump to, or null.
+    function loopJump(lp, t) {
+      if (lp.end && t >= lp.end - 0.15) return lp.start;
+      if (lp.start && t < lp.start - 1) return lp.start; // the player looped back to 0:00 on its own
+      return null;
+    }
+
+    function loopFile(v, lp) {
+      if (lp.start) v.loop = false; // "ended" brings it back to the start of the section, not 0:00
+      const toStart = () => { try { v.currentTime = lp.start; } catch (e) { /* not seekable yet */ } };
+      v.addEventListener("loadedmetadata", () => { if (lp.start && v.currentTime < lp.start) toStart(); });
+      v.addEventListener("timeupdate", () => { if (loopJump(lp, v.currentTime) !== null) toStart(); });
+      v.addEventListener("ended", () => { toStart(); play(v); });
+    }
+
+    window.addEventListener("message", (e) => {
+      const p = panels.find((q) => { const f = q.querySelector(".unf-media iframe"); return f && f.contentWindow === e.source; });
+      const x = p && embedOf(p);
+      const lp = x && e.origin === x.e.origin && loopOf(x.m);
+      if (!lp) return;
+      let m = e.data;
+      if (typeof m === "string") { try { m = JSON.parse(m); } catch (err) { return; } }
+      const t = x.e.time(m);
+      const to = t === null ? null : loopJump(lp, t);
+      if (to !== null) post(x, x.e.seek(to));
+    });
 
     /* ---------- Pause / play and sound controls ---------- */
 
@@ -109,6 +167,7 @@
 
     function resume(p) {
       delete p.dataset.unfUserPaused;
+      p.dataset.unfStarted = "1"; // pressed play: Data Saver no longer holds this panel back
       const v = p.querySelector(".unf-media video");
       const x = embedOf(p);
       if (v) { loadVideo(p, v); play(v); }
@@ -153,6 +212,8 @@
           tr.track.addEventListener("cuechange", () => renderCaptions(p));
         }
       }
+      const lp = loopOf(p.querySelector(".unf-media"));
+      if (lp) loopFile(v, lp);
       v.addEventListener("play", () => setPausedUI(p, false));
       v.addEventListener("pause", () => setPausedUI(p, true));
       v.querySelectorAll("source[data-unf-src]").forEach((s) => { s.src = s.dataset.unfSrc; });
@@ -172,21 +233,30 @@
         return;
       }
 
-      // Autoplay unless the visitor paused this panel, or prefers reduced motion (then the play button starts it).
-      const go = !userPaused(p) && (!RM.matches || p.classList.contains("is-sound"));
+      // Data Saver: nothing is downloaded until the visitor presses play (the image or gradient shows meanwhile).
+      const held = saver && saveData() && !p.dataset.unfStarted;
+
+      // Autoplay unless the visitor paused this panel, prefers reduced motion (then the play button starts it),
+      // or the hero is off-screen / the tab is hidden (it starts again when it comes back).
+      const wanted = !held && !userPaused(p) && (!RM.matches || p.classList.contains("is-sound"));
+      const go = wanted && !away();
       if (v) {
-        loadVideo(p, v);
+        if (!held) loadVideo(p, v);
         if (go) play(v);
+        else if (!v.paused) v.pause();
       } else if (go && !ensureIframe(x, p)) {
         post(x, x.e.play(true));
+      } else if (!go) {
+        post(x, x.e.play(false));
       }
-      setPausedUI(p, !go);
+      setPausedUI(p, !wanted); // off-screen isn't a pause the visitor has to undo
+
       renderCaptions(p);
     }
 
     /* ---------- Events for analytics ----------
        document.addEventListener("unfolder:open", (e) => console.log(e.detail));
-       detail = { id, index, label, source }  source: click | hover | keyboard | auto | swipe | link | close */
+       detail = { id, index, label, source }  source: click | hover | keyboard | auto | swipe | dot | link | close */
     const emit = (name, i, source) => root.dispatchEvent(new CustomEvent("unfolder:" + name, {
       bubbles: true,
       detail: { id: root.id, index: i, label: tabs[i] ? tabs[i].getAttribute("aria-label") || "" : "", source }
@@ -207,6 +277,7 @@
         const c = p.querySelector(".unf-content");
         if (c) c.inert = sw ? false : !on;
         media(p, on);
+        if (dots[n]) { if (on) dots[n].setAttribute("aria-current", "true"); else dots[n].removeAttribute("aria-current"); }
       });
       if (focus && i >= 0) tabs[i].focus();
       if (source && source !== "init" && i !== prev) {
@@ -238,7 +309,36 @@
       }
     }
 
-    const hold = (on) => root.classList.toggle("is-hold", on);
+    // Rotation waits while the visitor is pointing at or inside the hero, or can't see it.
+    let pointing = false;
+    let focused = false;
+    const hold = () => root.classList.toggle("is-hold", pointing || focused || away());
+
+    // Off-screen or hidden tab: hold the rotation and pause the open panel's video; resume when it's back.
+    function seen() {
+      hold();
+      if (active >= 0) media(panels[active], true);
+    }
+
+    /* ---------- Swipe-row position dots ---------- */
+
+    let dots = [];
+    if (root.dataset.unfMobile === "swipe" && panels.length > 1) {
+      const nav = document.createElement("div");
+      nav.className = "unf-dots";
+      nav.setAttribute("role", "group");
+      nav.setAttribute("aria-label", text("Dots", "Choose a panel"));
+      dots = panels.map((p, i) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "unf-dot";
+        b.setAttribute("aria-label", text("Dot", "%1$s (%2$s of %3$s)").replace("%1$s", tabs[i].getAttribute("aria-label") || "").replace("%2$s", i + 1).replace("%3$s", panels.length));
+        b.addEventListener("click", () => { setPlaying(false); activate(i, false, "dot"); centre(i); });
+        nav.appendChild(b);
+        return b;
+      });
+      track.after(nav);
+    }
 
     /* ---------- Events ---------- */
 
@@ -292,11 +392,11 @@
       if (isSwipe()) centre(n);
     });
 
-    root.addEventListener("mouseenter", () => hold(true));
-    root.addEventListener("mouseleave", () => hold(root.contains(document.activeElement)));
-    root.addEventListener("focusin", () => hold(true));
-    root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) hold(root.matches(":hover")); });
-    document.addEventListener("visibilitychange", () => hold(document.hidden || root.matches(":hover")));
+    root.addEventListener("mouseenter", () => { pointing = true; hold(); });
+    root.addEventListener("mouseleave", () => { pointing = false; hold(); });
+    root.addEventListener("focusin", () => { focused = true; hold(); });
+    root.addEventListener("focusout", (e) => { if (!root.contains(e.relatedTarget)) { focused = false; hold(); } });
+    document.addEventListener("visibilitychange", seen);
     if (toggle) toggle.addEventListener("click", () => setPlaying(!playing));
 
     if ("IntersectionObserver" in window) {
@@ -310,6 +410,11 @@
         });
       }, { root: track, threshold: 0.6 });
       panels.forEach((p) => io.observe(p));
+
+      new IntersectionObserver((entries) => {
+        const out = !entries[entries.length - 1].isIntersecting;
+        if (out !== offscreen) { offscreen = out; seen(); }
+      }).observe(root);
     }
 
     function layout() {

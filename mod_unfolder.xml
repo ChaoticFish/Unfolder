@@ -2,12 +2,13 @@
 <extension type="module" client="site" method="upgrade">
 	<name>MOD_UNFOLDER</name>
 	<author>Chaotic Fish Design</author>
-	<creationDate>2026-09</creationDate>
+	<creationDate>2026-11</creationDate>
 	<copyright>(C) 2026 Chaotic Fish Design. All rights reserved.</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-	<version>1.0.1</version>
+	<version>1.1.0</version>
 	<description>MOD_UNFOLDER_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Unfolder</namespace>
+	<scriptfile>script.php</scriptfile>
 
 	<files>
 		<folder module="mod_unfolder">services</folder>
@@ -51,15 +52,13 @@
 					<option value="hover">MOD_UNFOLDER_TRIGGER_HOVER</option>
 				</field>
 				<field name="autoplay" type="number" default="0" min="0" max="30" filter="integer" label="MOD_UNFOLDER_FIELD_AUTOPLAY_LABEL" description="MOD_UNFOLDER_FIELD_AUTOPLAY_DESC" showon="start:first"/>
+				<field name="save_data" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UNFOLDER_FIELD_SAVE_DATA_LABEL" description="MOD_UNFOLDER_FIELD_SAVE_DATA_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
 				<field name="cover" type="media" label="MOD_UNFOLDER_FIELD_COVER_LABEL" description="MOD_UNFOLDER_FIELD_COVER_DESC" showon="start:rest"/>
 				<field name="cover_mobile" type="media" label="MOD_UNFOLDER_FIELD_COVER_MOBILE_LABEL" description="MOD_UNFOLDER_FIELD_COVER_MOBILE_DESC" showon="start:rest"/>
-				<field name="cover_position" type="list" default="center" label="MOD_UNFOLDER_FIELD_POSITION_LABEL" showon="start:rest" validate="options">
-					<option value="center">MOD_UNFOLDER_POS_CENTER</option>
-					<option value="top">MOD_UNFOLDER_POS_TOP</option>
-					<option value="bottom">MOD_UNFOLDER_POS_BOTTOM</option>
-					<option value="left">MOD_UNFOLDER_POS_LEFT</option>
-					<option value="right">MOD_UNFOLDER_POS_RIGHT</option>
-				</field>
+				<field name="cover_position" type="unfolderfocus" default="center" source="cover" label="MOD_UNFOLDER_FIELD_POSITION_LABEL" description="MOD_UNFOLDER_FIELD_POSITION_DESC" showon="start:rest"/>
 				<field name="cover_gradient" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_FIELD_COVER_GRADIENT_LABEL" description="MOD_UNFOLDER_FIELD_COVER_GRADIENT_DESC" showon="start:rest">
 					<option value="0">JNO</option>
 					<option value="1">JYES</option>
@@ -119,6 +118,16 @@
 				<field name="mobile_open" type="unfolderrange" default="72" min="40" max="95" step="1" unit="%" label="MOD_UNFOLDER_FIELD_MOBILE_OPEN_LABEL" description="MOD_UNFOLDER_FIELD_MOBILE_OPEN_DESC"/>
 			</fieldset>
 
+			<fieldset name="images" label="MOD_UNFOLDER_FIELDSET_IMAGES">
+				<field name="note_shrinkray" type="note" class="alert alert-info w-100" description="MOD_UNFOLDER_SHRINKRAY_NOTE"/>
+				<field name="srcset" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UNFOLDER_FIELD_SRCSET_LABEL" description="MOD_UNFOLDER_FIELD_SRCSET_DESC">
+					<option value="0">JNO</option>
+					<option value="1">JYES</option>
+				</field>
+				<field name="srcset_sizes" type="text" default="" filter="string" label="MOD_UNFOLDER_FIELD_SRCSET_SIZES_LABEL" description="MOD_UNFOLDER_FIELD_SRCSET_SIZES_DESC" showon="srcset:1"/>
+				<field name="srcset_folder" type="text" default="images/_sized" filter="string" label="MOD_UNFOLDER_FIELD_SRCSET_FOLDER_LABEL" description="MOD_UNFOLDER_FIELD_SRCSET_FOLDER_DESC" showon="srcset:1"/>
+			</fieldset>
+
 			<fieldset name="advanced">
 				<field name="layout" type="modulelayout" label="JFIELD_ALT_LAYOUT_LABEL" class="form-select" validate="moduleLayout"/>
 				<field name="moduleclass_sfx" type="textarea" label="COM_MODULES_FIELD_MODULECLASS_SFX_LABEL" rows="3" validate="CssIdentifier"/>
@@ -126,4 +135,8 @@
 			</fieldset>
 		</fields>
 	</config>
+
+	<updateservers>
+		<server type="collection" name="Chaotic Fish Design">https://chaoticfishdesign.com/updates/cfd.xml</server>
+	</updateservers>
 </extension>

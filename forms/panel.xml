@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<form>
+<form addfieldprefix="ChaoticFishDesign\Module\Unfolder\Site\Field">
 	<field name="published" type="radio" layout="joomla.form.field.radio.switcher" default="1" filter="integer" label="MOD_UNFOLDER_P_PUBLISHED_LABEL">
 		<option value="0">JNO</option>
 		<option value="1">JYES</option>
@@ -20,16 +20,17 @@
 		<option value="1">JYES</option>
 	</field>
 	<field name="image_alt" type="text" label="MOD_UNFOLDER_P_ALT_LABEL" showon="image_decorative:0"/>
-	<field name="image_position" type="list" default="center" label="MOD_UNFOLDER_P_POSITION_LABEL" description="MOD_UNFOLDER_P_POSITION_DESC" validate="options">
-		<option value="center">MOD_UNFOLDER_POS_CENTER</option>
-		<option value="top">MOD_UNFOLDER_POS_TOP</option>
-		<option value="bottom">MOD_UNFOLDER_POS_BOTTOM</option>
-		<option value="left">MOD_UNFOLDER_POS_LEFT</option>
-		<option value="right">MOD_UNFOLDER_POS_RIGHT</option>
-		<option value="left top">MOD_UNFOLDER_POS_TOP_LEFT</option>
-		<option value="right top">MOD_UNFOLDER_POS_TOP_RIGHT</option>
-		<option value="left bottom">MOD_UNFOLDER_POS_BOTTOM_LEFT</option>
-		<option value="right bottom">MOD_UNFOLDER_POS_BOTTOM_RIGHT</option>
+	<field name="image_position" type="unfolderfocus" default="center" source="image" label="MOD_UNFOLDER_P_POSITION_LABEL" description="MOD_UNFOLDER_P_POSITION_DESC"/>
+	<field name="shading_custom" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_SHADING_CUSTOM_LABEL" description="MOD_UNFOLDER_P_SHADING_CUSTOM_DESC">
+		<option value="0">JNO</option>
+		<option value="1">JYES</option>
+	</field>
+	<field name="shading" type="unfolderrange" default="100" min="0" max="150" step="5" unit="%" label="MOD_UNFOLDER_P_SHADING_LABEL" showon="shading_custom:1"/>
+	<field name="content_position" type="list" default="" label="MOD_UNFOLDER_P_CONTENT_POS_LABEL" description="MOD_UNFOLDER_P_CONTENT_POS_DESC" validate="options">
+		<option value="">MOD_UNFOLDER_USE_MODULE_SETTING</option>
+		<option value="bottom-left">MOD_UNFOLDER_CONTENT_BOTTOM_LEFT</option>
+		<option value="bottom-center">MOD_UNFOLDER_CONTENT_BOTTOM_CENTER</option>
+		<option value="center">MOD_UNFOLDER_CONTENT_CENTER</option>
 	</field>
 	<field name="gradient" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_GRADIENT_LABEL" description="MOD_UNFOLDER_P_GRADIENT_DESC">
 		<option value="0">JNO</option>
@@ -69,6 +70,8 @@
 		<option value="sound">MOD_UNFOLDER_CAPTIONS_WITH_SOUND</option>
 		<option value="always">MOD_UNFOLDER_CAPTIONS_ALWAYS</option>
 	</field>
+	<field name="loop_start" type="text" default="" maxlength="8" filter="string" hint="0:00" label="MOD_UNFOLDER_P_LOOP_START_LABEL" description="MOD_UNFOLDER_P_LOOP_DESC" showon="video_source:media,url,youtube,vimeo"/>
+	<field name="loop_end" type="text" default="" maxlength="8" filter="string" hint="0:15" label="MOD_UNFOLDER_P_LOOP_END_LABEL" description="MOD_UNFOLDER_P_LOOP_DESC" showon="video_source:media,url,youtube,vimeo"/>
 
 	<field name="spacer_buttons" type="spacer" label="MOD_UNFOLDER_P_SPACER_BUTTONS"/>
 	<field name="btn1_text" type="text" label="MOD_UNFOLDER_P_BTN1_TEXT_LABEL"/>

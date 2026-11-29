@@ -1,11 +1,11 @@
 # Unfolder
 
 **A lightweight hero accordion module for Joomla 5.4+ and Joomla 6.**
-By Chaotic Fish Design · Version 1.0.1 · GPL-2.0-or-later
+By Chaotic Fish Design · Version 1.1.0 · GPL-2.0-or-later
 
 Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover or click. Each panel can carry an image, a background video (media library file, direct URL, YouTube or Vimeo), a headline, short text and up to two buttons. It works with any template and does not rely on UIkit, Bootstrap, jQuery or any other framework.
 
-> **Live demo included.** Open `demo/unfolder-demo.html` from this package to try every option before installing. See [Demo](#demo).
+> **Live demo included.** The source zip (`mod_unfolder-1.1.0-source.zip`) contains `demo/unfolder-demo.html`, and the same file is published beside the download. Try every option before installing. See [Demo](#demo).
 
 ---
 
@@ -45,16 +45,23 @@ Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover
 - **Mobile layouts:** stacked bars that expand on tap, or a swipe row of full cards. The breakpoint is configurable.
 - **Gradient backgrounds** for any panel and for the cover: linear or radial, 2–3 colours, any angle. They fill panels that have no image and double as placeholders while images load.
 - **Background video** from the media library, a direct HTTPS file URL, YouTube or Vimeo, loaded only when its panel first opens.
-- **Pause/play button** on every video panel.
+- **Loop a section** of a video with **Loop From** / **Loop Until** times.
+- **Pause/play button** on every video panel. Videos and auto-rotation also pause by themselves while the hero is scrolled out of view or the tab is hidden.
+- **Data Saver respected:** visitors with Data Saver on see the image until they press play.
 - **Optional sound** for media-library, direct-URL and YouTube videos, with WebVTT captions for files and YouTube's own captions for YouTube.
 - **Mobile images:** an optional portrait crop per panel (and for the cover) used below the mobile breakpoint.
 - **Scheduling:** show-from and show-until dates per panel, checked on the server.
-- **Image shading, text position and animation speed** controls.
+- **Image shading, text position and animation speed** controls, with per-panel overrides for shading and text position.
+- **Visual focus point:** click a thumbnail to choose the part of an image that stays in view when it's cropped.
+- **ShrinkRay srcset:** when the ShrinkRay plugin has made smaller WebP copies, each browser downloads the size it needs.
+- **Swipe-row dots** under the mobile swipe row show where you are, and can be tapped.
+- **Duplicate** button on each panel row in the admin.
+- **Works without JavaScript and in print:** panels stack with their text and buttons, and print as a plain list with each button's link.
 - **Links to a panel:** `page#stables` opens the panel named *stables*.
 - **Analytics hook:** `unfolder:open` and `unfolder:close` events for Matomo, GA or anything else.
 - **Custom CSS** field for per-module tweaks.
 - **Accessible by default:** real buttons, keyboard navigation, focus handling, reduced-motion support and a pause control for auto-rotation.
-- **Small:** about 2.7 KB of CSS and 3.2 KB of JavaScript, gzipped. Assets load once per page, however many Unfolder modules it has.
+- **Small:** about 3 KB of CSS and 4 KB of JavaScript, gzipped. Assets load once per page, however many Unfolder modules it has.
 - **Themeable** through CSS custom properties, and fully overridable from your template.
 
 ## Requirements
@@ -62,14 +69,16 @@ Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover
 | | Minimum |
 |---|---|
 | Joomla | 5.4 or 6.x |
-| PHP | 8.1 (Joomla 6 itself requires a newer PHP) |
+| PHP | 8.2 |
 | Browsers | Current Chrome, Edge, Firefox and Safari. Container query units (2023+) are used for YouTube/Vimeo sizing. |
 
 Unfolder does **not** need the *Behaviour - Backward Compatibility* plugins. You can switch them off.
 
+The installer checks these minimums and stops with a plain message if the server or site is too old. It also checks that every file in the zip arrived intact, so a download that was unpacked and repacked (some browsers and hosts do this) is refused before anything is copied. If you see *"This copy of the Unfolder zip is incomplete"*, download the zip again and install it as it is.
+
 ## Demo
 
-The package contains `demo/unfolder-demo.html`, a single-file demo that runs **the exact CSS and JavaScript shipped in the module**. The installer does not copy it to your site; it is for evaluation only.
+`unfolder-demo.html` is a single-file demo that runs **the exact CSS and JavaScript shipped in the module**. It is in the source zip (`demo/unfolder-demo.html`) and published beside the download. It is not in the install zip, so it never reaches your site.
 
 The demo bar lets you switch:
 
@@ -80,7 +89,7 @@ The demo bar lets you switch:
 - the open width slider
 - auto-rotation
 
-The demo is a made-up open-air film night. *Garden* is a direct MP4 file with captions set to always show, *Film* is YouTube with a sound button, *Cast* is Vimeo (always silent), and the other panels use linear and radial gradient backgrounds.
+The demo is a made-up open-air film night. *Garden* is a direct MP4 file with captions set to always show, *Film* is YouTube with a sound button, *Cast* is Vimeo (always silent), and the other panels use linear and radial gradient backgrounds. *Film* and *Cast* each loop a 20-second section, and *Stars* has its own text position and shading.
 
 **YouTube needs a web server.** If you open the demo straight from your drive (`file://`), YouTube shows *Error 153* because the browser sends no referrer. Serve the folder instead:
 
@@ -94,10 +103,12 @@ Then open `http://localhost:8000/unfolder-demo.html`. On macOS or Linux, use `py
 ## Installation
 
 1. In Joomla administrator go to **System → Install → Extensions**.
-2. Upload `mod_unfolder-1.0.1.zip`.
+2. Upload `mod_unfolder-1.1.0.zip` as it is (don't unpack it first).
 3. Go to **Content → Site Modules → New → Unfolder**.
 
 The installer copies the module to `modules/mod_unfolder` and its assets to `media/mod_unfolder`.
+
+**Updates:** from 1.1.0, Unfolder is listed on the Chaotic Fish Design update server, so new versions appear in **System → Update → Extensions** like any other extension. Sites on 1.0.x need to install 1.1.0 by hand once; after that, updates arrive automatically.
 
 ## Quick start
 
@@ -107,6 +118,8 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 4. Assign the module to a position and menu items, set **Show Title** to *Hide*, and save.
 
 **Working with several panels:** each panel row has a header showing its number and label. Click it to collapse or expand the row, or use **Collapse all / Expand all**. Collapsed rows show teal pills for **Hidden** (Show This Panel is off), **Scheduled** (a Show From or Show Until date is set) and **Video** (a video source is chosen), so you can check every panel's state without opening it.
+
+**Duplicate:** the copy button (beside + and −) on each row adds a copy of that panel straight after it, with every field filled in. Change its label and Link Name (two panels can't share a Link Name). The button does nothing once the module has 7 panels.
 
 **Tip:** for a homepage hero where this is the page's main heading, set **Appearance → Title Heading Level** to **H1**.
 
@@ -126,12 +139,15 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 | Image | Background image. It is also used as the video poster. |
 | Mobile Image | Optional portrait crop used below the mobile breakpoint. If the panel has no main image, the mobile image is used everywhere. |
 | Decorative Image / Alt Text | Mark the image as decorative when it adds no information; otherwise describe it. |
-| Image Focus Point | Which part of the image stays visible when it is cropped into a narrow strip or the open panel. |
+| Image Focus Point | Which part of the image stays visible when it is cropped into a narrow strip or the open panel. **Click the thumbnail** to choose a spot (saved as e.g. `30% 70%`), or type a position: `30% 70%`, or a named one such as `center` or `left top`. **Centre** resets it. Panels saved in 1.0 keep their named position. |
+| Own Image Shading / Image Shading | Off. Turn on to give this panel its own shading (0–150%) instead of **Appearance → Image Shading**, e.g. for one much brighter image. |
+| Text Position | *Use module setting* (default), *Bottom left*, *Bottom centre* or *Centre*, for this panel only. On mobile, text always sits at the bottom. |
 | Background Gradient | Linear or radial; start, end and optional middle colour; angle for linear (0 = bottom to top, 90 = left to right, 180 = top to bottom). Fills the panel when there is no image or video, and shows behind the image while it loads. |
 | Video Source | None, Media library file, Direct file URL, YouTube or Vimeo. See [Video sources](#video-sources). |
 | Allow Sound | Media library, direct URL and YouTube videos. Adds a speaker button to the open panel. Vimeo background videos are always silent. |
 | Show YouTube Captions | YouTube only. Turns on YouTube's own captions (if the video has them), shown inside the video frame. |
 | Captions File (.vtt) | WebVTT captions for media library and URL videos. See [Sound and captions](#sound-and-captions). |
+| Loop From / Loop Until | Optional. Play only part of the video, over and over: seconds (`90`) or minutes:seconds (`1:30`). Leave both empty for the whole video. Only From: plays from there to the end, then back to From. Only Until: plays from the start to there. See [Loop a section](#loop-a-section). |
 | Button 1 / Button 2 | Text plus a menu item or URL, with an optional new tab. Button 1 uses the accent style and Button 2 the outline style. A button with empty text is hidden. |
 
 ### Behaviour tab
@@ -141,8 +157,9 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 | Starting State | All equal | *All equal* or *One panel open*. |
 | Initially Open Panel | 1 | For *One panel open*. |
 | Switching Between Panels | Click | How visitors move between panels once one is open. *Click* switches only when a strip is clicked; *Hover* switches as the mouse moves over a strip. Opening a panel from the equal columns is always a click, so the layout doesn't jump as the mouse passes over it. |
-| Auto-rotate (seconds) | 0 (off) | For *One panel open* only. Pauses on hover or focus, stops when a visitor clicks, and is disabled for visitors who prefer reduced motion. A pause/play button appears automatically. |
-| Cover Image / Cover Focus Point | — | For *All equal*. Spans all columns while nothing is open. |
+| Auto-rotate (seconds) | 0 (off) | For *One panel open* only. Pauses on hover or focus and while the hero is off-screen, stops when a visitor clicks, and is disabled for visitors who prefer reduced motion. A pause/play button appears automatically. |
+| Respect Data Saver | Yes | Visitors with Data Saver on (Chrome on Android, some other browsers, or the `prefers-reduced-data` setting) get no background video until they press play; the panel shows its image or gradient meanwhile. |
+| Cover Image / Cover Focus Point | — | For *All equal*. Spans all columns while nothing is open. Click the cover thumbnail to set its focus point, as for panel images. |
 | Cover Image (Mobile) | — | Optional portrait cover used below the mobile breakpoint. |
 | Cover Gradient | Off | Same options as the panel gradient. If there is no cover image or cover gradient, the cover uses the first panel's image, then the first panel's gradient. |
 
@@ -152,8 +169,8 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 |---|---|---|
 | Open Panel Width | 70% | Share of the hero taken by the open panel. The closed strips split the rest equally. |
 | Minimum Strip Width | 56 px | Strips never get narrower than this; it takes priority over the open width. With 7 panels at 85%, for example, the open panel settles at about 72%. |
-| Image Shading | 100% | How dark the shading over images and videos is (0–150%). Lower it for dark images; raise it for bright ones so white text stays readable. |
-| Text Position | Bottom left | *Bottom left*, *Bottom centre* or *Centre*. On mobile, text always sits at the bottom. |
+| Image Shading | 100% | How dark the shading over images and videos is (0–150%). Lower it for dark images; raise it for bright ones so white text stays readable. A panel can override it (**Own Image Shading**). |
+| Text Position | Bottom left | *Bottom left*, *Bottom centre* or *Centre*. A panel can override it. On mobile, text always sits at the bottom. |
 | Animation Speed | Normal | *Snappy* (0.4 s), *Normal* (0.6 s) or *Relaxed* (0.9 s). |
 | Height | 88% | Percentage of the screen height (`svh`, which accounts for mobile browser toolbars). |
 | Maximum Height | 760 px | 0 means no cap. |
@@ -168,9 +185,19 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 
 | Field | Default | Notes |
 |---|---|---|
-| Mobile Layout | Stacked | *Stacked* shows bars that expand on tap. *Swipe row* shows full cards that snap into place; it has no equal-columns state and starts on panel 1. |
+| Mobile Layout | Stacked | *Stacked* shows bars that expand on tap. *Swipe row* shows full cards that snap into place, with position dots underneath that can be tapped; it has no equal-columns state and starts on panel 1. |
 | Mobile Breakpoint | 768 px | Below this width the mobile layout is used. |
 | Mobile Open Height | 72% | Height of the open panel as a percentage of the screen height. |
+
+### Images tab
+
+| Field | Default | Notes |
+|---|---|---|
+| ShrinkRay srcset | Yes | When the ShrinkRay plugin has made smaller WebP copies of a panel or cover image, Unfolder lists them in `srcset` with a matching `sizes`, so phones download a phone-sized file. Images with no copies are output exactly as before, so leaving this on costs nothing. |
+| Only These Widths | (empty) | Empty uses every copy ShrinkRay made. Or list widths, e.g. `640, 1280, 1920`. |
+| ShrinkRay Output Folder | `images/_sized` | Change only if you changed ShrinkRay's output folder. |
+
+How copies are found: ShrinkRay saves `images/<folders>/photo.jpg` as `<output folder>/<folders>/photo--<width>.webp`. Unfolder lists that folder (once per page) and uses every `photo--<width>.webp` it finds. The original is added as the largest size when it is wider than every copy. Only images inside `images/` are converted, the same rule ShrinkRay uses. `sizes` is `100vw` below the mobile breakpoint and the **Open Panel Width** above it.
 
 ### Advanced tab
 
@@ -198,9 +225,21 @@ YouTube and Vimeo videos are scaled to cover the panel without black bars, and t
 - `frame-src` for `https://www.youtube-nocookie.com` and `https://player.vimeo.com`
 - `media-src` for any direct-URL hosts
 
+## Loop a section
+
+**Loop From** and **Loop Until** play part of a video over and over, e.g. the best 20 seconds of a long clip.
+
+- **Media library and direct-URL files** jump back to Loop From when they reach Loop Until (or the end).
+- **YouTube** gets `start` and `end` in its player address, and Unfolder also listens to the player's time reports and jumps back to Loop From when the section ends. **This is a guess that needs testing on your video:** YouTube's API may report the time too seldom for an exact cut, so expect up to about a second of overrun.
+- **Vimeo** starts at Loop From (`#t=` in the player address), and Unfolder jumps back using the player's `timeupdate` messages. **Also a guess to test:** Vimeo's background player may not send time updates on every plan.
+
+If the jump-back doesn't work for an embed, the video still starts at Loop From and loops the whole video from there (YouTube) or from the start (Vimeo).
+
 ## Sound and captions
 
-Every video panel has a **pause/play button** in the bottom-right corner of the open panel. A panel the visitor paused stays paused when they come back to it. For visitors who prefer reduced motion, videos don't start by themselves; the button shows *Play* instead.
+Every video panel has a **pause/play button** in the bottom-right corner of the open panel. A panel the visitor paused stays paused when they come back to it. For visitors who prefer reduced motion, videos don't start by themselves; the button shows *Play* instead. The same goes for visitors with Data Saver on (see **Respect Data Saver**), except the video doesn't even download until they press play.
+
+When the hero is scrolled completely out of view, or the browser tab is hidden, the open panel's video pauses and carries on when it's back. This isn't a visitor pause, so the button keeps showing *Pause*, and sound stays on if it was on.
 
 **Sound** is available for **media library**, **direct URL** and **YouTube** videos. Vimeo's background mode is always silent. For YouTube, captions come from YouTube itself (**Show YouTube Captions**); the VTT options below apply to file videos.
 
@@ -252,7 +291,7 @@ Unfolder doesn't include any tracking itself. Instead, it fires two browser even
 | `unfolder:open` | A panel opens |
 | `unfolder:close` | A panel closes back to equal columns |
 
-Each event's `detail` holds `id` (the module element's ID, e.g. `unf87`), `index` (0-based), `label` (the panel label) and `source`, which says what triggered it: `click`, `hover`, `keyboard`, `auto` (rotation), `swipe`, `link` (a `#name` link) or `close`. The panel that is open when the page loads doesn't fire an event, so page views don't inflate the counts.
+Each event's `detail` holds `id` (the module element's ID, e.g. `unf87`), `index` (0-based), `label` (the panel label) and `source`, which says what triggered it: `click`, `hover`, `keyboard`, `auto` (rotation), `swipe`, `dot` (a swipe-row dot), `link` (a `#name` link) or `close`. The panel that is open when the page loads doesn't fire an event, so page views don't inflate the counts.
 
 Matomo, e.g. in a Custom module or your template's custom code:
 
@@ -287,13 +326,18 @@ To ignore auto-rotation, check `e.detail.source !== 'auto'`.
 - **Auto-rotation** has a visible pause/play button, as WCAG 2.2.2 requires for content that moves on its own for more than five seconds.
 - **Headings:** only one H1 is ever output (see *Title Heading Level*).
 - **Every video has a pause/play button** (WCAG 2.2.2). Background videos are hidden from assistive technology; the pause and sound buttons have clear, translatable labels that change with their state.
+- **Swipe-row dots** are real buttons (24 × 24 px targets, WCAG 2.5.8) named after their panel, e.g. *Film (3 of 4)*; the current one has `aria-current`.
+- **No JavaScript:** panels stack, with every title, text and button visible and reachable.
+- **Print:** titles, text and buttons print as a plain list, with each button's link written after it.
+- **Admin focus picker:** the thumbnail is a mouse shortcut; the same value can be typed into the box beside it, so keyboard and screen reader users aren't left out.
 
 ## Performance
 
 - CSS and JS are registered through Joomla's Web Asset Manager as `mod_unfolder.style` and `mod_unfolder.script`. They load once per page and `defer` so they don't block rendering. Unminified sources ship alongside the minified files for easy reading and debugging.
 - The cover image (in *All equal* mode) or the initially open panel's image loads with high priority. The other panel images load lazily.
 - Width and height are output from the Media Manager when available, to prevent layout shift.
-- Videos and embeds cost nothing until their panel is opened.
+- Videos and embeds cost nothing until their panel is opened, pause while the hero is off-screen, and wait for the play button when Data Saver is on.
+- With ShrinkRay copies, images get `srcset` and `sizes`, so phones don't download desktop-sized files.
 
 The module makes no database queries of its own, so Joomla module caching isn't needed.
 
@@ -325,7 +369,9 @@ Everything visual is a CSS custom property on the `.unf` element. The module set
 | `--unf-mobile-rest` | `9rem` | Bar height in the equal state on mobile |
 | `--unf-interval` | `6000ms` | Auto-rotate interval (set from the module) |
 
-All classes use the `unf-` prefix (`.unf-panel`, `.unf-tab`, `.unf-content`, …). State classes are `is-active`, `is-rest`, `is-mobile`, `is-sound` and `is-playing`.
+All classes use the `unf-` prefix (`.unf-panel`, `.unf-tab`, `.unf-content`, `.unf-dots`, …). State classes are `is-active`, `is-rest`, `is-mobile`, `is-sound` and `is-playing`.
+
+**Changed in 1.1.0:** the text-position classes (`unf--content-center`, `unf--content-bottom-center`) are now on each `.unf-panel`, not on the `.unf` element, so a panel can have its own position. If your custom CSS used `.unf.unf--content-center …`, change it to `.unf .unf--content-center …`. Per-panel shading is an inline `--unf-overlay` on the panel.
 
 For a JavaScript hook, `window.Unfolder.init(element)` initialises an Unfolder element added to the page after load (e.g. by AJAX). Elements present at page load initialise automatically.
 
@@ -372,15 +418,17 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 ## Compatibility notes
 
 - Built on Joomla's namespaced module structure (service provider, Dispatcher, Helper) with no legacy `J*` class aliases, so it doesn't depend on the backward-compatibility plugins removed in Joomla 6.
-- PHP code avoids syntax newer than PHP 8.1.
+- Needs PHP 8.2 or later. The installer script itself is written in old PHP syntax, so it can still run on an old server and explain why it won't install.
 - **Recommended test setup:** Joomla 5.4 with *Behaviour - Backward Compatibility* switched **off**, plus a Joomla 6 site.
 
 ## Known limitations
 
-- **JavaScript is required to open panels.** Without it, *One panel open* mode still shows its first panel, but in *All equal* mode the panels can't be opened, so their text and buttons are unreachable. Joomla sites effectively require JavaScript anyway.
+- **Without JavaScript, panels don't unfold.** They stack instead, each showing its image, title, text and buttons. Videos don't play.
 - **Vimeo videos are always silent.** Vimeo's background player forces mute. Use a media library file, direct URL or YouTube if a panel needs sound.
 - **YouTube may briefly show its logo or title** when a video starts. That is YouTube's player, not something a site can fully hide.
-- **The collapsible panel rows in the admin** enhance Joomla's own repeatable subform. If a future Joomla release changes that form's markup, the rows may simply stop collapsing; the panel fields themselves keep working.
+- **The collapsible panel rows and Duplicate button in the admin** enhance Joomla's own repeatable subform. If a future Joomla release changes that form's markup, the rows may simply stop collapsing or the copy button may not appear; the panel fields themselves keep working.
+- **Duplicate** copies field values by name. Text, lists, switches, dates and sliders copy reliably; the image preview and colour swatches may not refresh until you open the field (the value is copied either way). *This is a guess until it is checked in a live admin.*
+- **Loop sections for YouTube and Vimeo** depend on each player's messages; see [Loop a section](#loop-a-section).
 
 ## Roadmap
 
@@ -392,30 +440,56 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 
   Caching will be keyed per access level so one visitor's view is never served to another. The panel format was designed for this, so the layout, CSS and JS need no changes.
 - **Sound for Vimeo:** would mean switching from Vimeo's background player to its normal player; needs testing.
+- **Tide Table source:** panels from upcoming events.
+- **"Watch the full video"** button that opens the panel's video in Reel Fishy.
 
 ## File structure
 
 ```
-mod_unfolder-1.0.1.zip
-├── mod_unfolder.xml              Manifest
-├── services/provider.php         Service provider
+mod_unfolder-1.1.0.zip               Install zip
+├── mod_unfolder.xml                 Manifest (with the CFD update server)
+├── script.php                       Install checks: PHP 8.2, Joomla 5.4, complete zip
+├── services/provider.php            Service provider
 ├── src/
-│   ├── Dispatcher/Dispatcher.php Gathers panels + settings for the layout
-│   ├── Helper/UnfolderHelper.php Normalises panels, validates URLs, builds settings
-│   └── Field/UnfolderrangeField.php  Slider with live value readout (admin)
-├── tmpl/default.php              Layout (override-friendly)
-├── forms/panel.xml               Panel fields (subform)
-├── language/en-GB/               mod_unfolder.ini, mod_unfolder.sys.ini
-├── media/                        → installed to media/mod_unfolder/
-│   ├── joomla.asset.json         Web Asset Manager registry
-│   ├── css/unfolder.css (+ .min)
-│   └── js/unfolder.js (+ .min)
-├── demo/unfolder-demo.html       Standalone demo (not installed)
-├── README.md                     This file (not installed)
-└── LICENSE.txt                   GNU GPL v2
+│   ├── Dispatcher/Dispatcher.php    Gathers panels + settings for the layout
+│   ├── Helper/UnfolderHelper.php    Normalises panels, validates URLs, srcset, builds settings
+│   └── Field/
+│       ├── AdminAssets.php          Loads the edit-screen script and styles once
+│       ├── UnfolderrangeField.php   Slider with live value readout (admin)
+│       └── UnfolderfocusField.php   Focus point picker (admin)
+├── tmpl/default.php                 Layout (override-friendly)
+├── forms/panel.xml                  Panel fields (subform)
+├── language/en-GB/                  mod_unfolder.ini, mod_unfolder.sys.ini
+├── media/                           → installed to media/mod_unfolder/
+│   ├── joomla.asset.json            Web Asset Manager registry
+│   ├── css/unfolder.css, unfolder-admin.css (+ .min)
+│   └── js/unfolder.js, unfolder-admin.js (+ .min)
+├── README.md                        This file (not installed)
+└── LICENSE.txt                      GNU GPL v2
+
+mod_unfolder-1.1.0-source.zip        Everything above, plus:
+├── build.py                         Checks, minifies, refreshes the demo, builds both zips, releases
+└── demo/unfolder-demo.html          Standalone demo (also published beside the download)
 ```
 
 ## Changelog
+
+### 1.1.0 (2026-11)
+- **Updates:** listed on the Chaotic Fish Design update server, so future versions appear in **System → Update → Extensions**. Sites on 1.0.x install this version by hand once.
+- **Install checks:** the installer refuses PHP below 8.2 or Joomla below 5.4 with a plain message, and refuses a zip with missing or changed files. PHP minimum raised from 8.1 to 8.2.
+- **Off-screen pause:** videos and auto-rotation pause while the hero is scrolled out of view or the tab is hidden, and carry on when it's back.
+- **Respect Data Saver** (Behaviour, on by default): with Data Saver on, videos don't download until the visitor presses play.
+- **Loop From / Loop Until** per panel, to play only part of a video. Files loop exactly; YouTube and Vimeo are a guess that needs testing (see [Loop a section](#loop-a-section)).
+- **Per-panel Image Shading and Text Position**, overriding the module settings for one panel.
+- **Visual focus point picker:** click the image thumbnail to set Image Focus Point and Cover Focus Point. Typed and named positions still work; 1.0 settings are kept.
+- **ShrinkRay srcset** (new Images tab): uses ShrinkRay's WebP copies in `srcset` and `sizes` when they exist.
+- **Swipe-row dots** under the mobile swipe row, tappable, with an analytics `source` of `dot`.
+- **Admin: Duplicate** button on each panel row.
+- **No JavaScript:** panels stack with their text and buttons visible, instead of being unreachable.
+- **Print:** the hero prints as a list of titles, text and buttons with their links.
+- **Admin script and styles** moved from inline code into `media/mod_unfolder` files (asset `mod_unfolder.admin`).
+- **Theming change:** text-position classes are now on each panel (see [Theming](#theming)).
+- **Packaging:** `build.py` checks versions and CSS order, minifies, and builds a deterministic install zip and a source zip. The demo is no longer in the install zip; it's in the source zip and beside the download.
 
 ### 1.0.1 (2026-11)
 - **Admin:** collapsed panel rows show teal status pills for **Hidden**, **Scheduled** and **Video**, updating as you edit.
