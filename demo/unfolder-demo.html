@@ -6,7 +6,7 @@
 <title>Unfolder demo · Chaotic Fish Design</title>
 <!-- Module CSS (identical to media/css/unfolder.css) -->
 <style>
-/*! Unfolder v0.1.4 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.5 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 .unf{--unf-accent:#f2c14e;--unf-bg-base:#222;--unf-count:3;--unf-duration:.6s;--unf-ease:cubic-bezier(.65,0,.35,1);--unf-grow:max(1,calc(var(--unf-open)*(var(--unf-count) - 1)/(1 - var(--unf-open))));--unf-height:min(88svh,760px);--unf-interval:6000ms;--unf-label-case:uppercase;--unf-mobile-open:72svh;--unf-mobile-rest:9rem;--unf-open:.7;--unf-overlay:1;--unf-radius:0;--unf-strip-min:3.5rem;--unf-tab:4.25rem;--unf-text:#fff;--unf-title-font:inherit;--unf-title-weight:300;background:var(--unf-bg-base);border-radius:var(--unf-radius);color:var(--unf-text);container-type:inline-size;overflow:hidden;position:relative}
 .unf *,.unf *::before,.unf *::after{box-sizing:border-box}
 .unf-cover{background:var(--unf-cover,var(--unf-bg-base));inset:0;position:absolute}
@@ -59,13 +59,14 @@
 .unf-toggle{background:rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.45);border-radius:50%;color:inherit;cursor:pointer;font-size:.8rem;height:2.75rem;line-height:1;position:absolute;right:1rem;top:1rem;width:2.75rem;z-index:5}
 .unf-toggle[hidden]{display:none}
 .unf-toggle:focus-visible{outline:3px solid var(--unf-accent);outline-offset:2px}
-.unf-sound{align-items:center;background:rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.45);border-radius:50%;bottom:1.25rem;color:inherit;cursor:pointer;display:none;height:2.75rem;justify-content:center;padding:0;position:absolute;right:1.25rem;width:2.75rem;z-index:4}
-.unf-panel.is-active .unf-sound{display:flex}
-.unf-sound svg{height:1.35rem;width:1.35rem}
-.unf-sound:focus-visible{outline:3px solid var(--unf-accent);outline-offset:2px}
-.unf-ico-on{display:none}
-.unf-panel.is-sound .unf-ico-on{display:inline}
-.unf-panel.is-sound .unf-ico-off{display:none}
+.unf-controls{bottom:1.25rem;display:none;gap:.5rem;position:absolute;right:1.25rem;z-index:4}
+.unf-panel.is-active .unf-controls{display:flex}
+.unf-playback,.unf-sound{align-items:center;background:rgb(0 0 0/.45);border:1px solid rgb(255 255 255/.45);border-radius:50%;color:inherit;cursor:pointer;display:flex;height:2.75rem;justify-content:center;padding:0;width:2.75rem}
+.unf-playback svg,.unf-sound svg{height:1.35rem;width:1.35rem}
+.unf-playback:focus-visible,.unf-sound:focus-visible{outline:3px solid var(--unf-accent);outline-offset:2px}
+.unf-ico-on,.unf-ico-play{display:none}
+.unf-panel.is-sound .unf-ico-on,.unf-panel.is-paused .unf-ico-play{display:inline}
+.unf-panel.is-sound .unf-ico-off,.unf-panel.is-paused .unf-ico-pause{display:none}
 .unf-captions{background:rgb(0 0 0/.72);border-radius:.4rem;font-size:clamp(.95rem,1.4vw,1.15rem);left:50%;line-height:1.4;max-width:min(40rem,calc(100% - 8rem));padding:.45rem .8rem;pointer-events:none;position:absolute;text-align:center;top:1.25rem;transform:translateX(-50%);white-space:pre-line;width:max-content;z-index:4}
 .unf-captions[hidden]{display:none}
 .unf--content-bottom-center .unf-content,.unf--content-center .unf-content{left:50%;text-align:center}
@@ -162,8 +163,8 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 <p class="demo-log" id="demo-log" aria-live="off">Analytics events: open or close a panel…</p>
 
 <div class="demo-note">
-  <p><strong>Unfolder v0.1.4 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
-  <p>"Trails" is a local-style MP4 with <strong>sound and captions</strong>: open it and click the speaker button. "Kitchen" is YouTube and "Stables" is Vimeo, both as silent background loops.</p>
+  <p><strong>Unfolder v0.1.5 demo.</strong> This page runs the exact CSS and JavaScript that ship in the module. Use the bar above to try each option.</p>
+  <p>Every video panel has a <strong>pause/play button</strong>. "Trails" is a local-style MP4 with <strong>sound and captions</strong>: open it and click the speaker button. "Kitchen" is YouTube, also with a sound button. "Stables" is Vimeo, which plays silently.</p>
   <p><strong>YouTube needs a web server.</strong> Opened straight from your drive (file://), YouTube refuses to play (Error 153) because no referrer is sent. Run <code>py -m http.server 8000</code> in this folder and open <code>http://localhost:8000/unfolder-demo.html</code>.</p>
   <p><strong>Link to a panel:</strong> <a href="#stables">#stables</a> or <a href="#night-sky">#night-sky</a> open that panel straight from a link. The dark bar under the hero shows the analytics event each open or close fires.</p>
   <p>Resize below 768px to see the mobile layout. Escape closes an open panel in All-equal mode.</p>
@@ -171,7 +172,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 
 <!-- Module JS (identical to media/js/unfolder.js) -->
 <script>
-/*! Unfolder v0.1.4 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.5 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
@@ -183,14 +184,16 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
     youtube: {
       origin: "https://www.youtube-nocookie.com",
       ok: (d) => /^[\w-]{6,20}$/.test(d.unfEmbedId),
-      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1`,
-      msg: (on) => ({ event: "command", func: on ? "playVideo" : "pauseVideo", args: [] })
+      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1${d.unfEmbedCc === "1" ? "&cc_load_policy=1" : ""}`,
+      play: (on) => ({ event: "command", func: on ? "playVideo" : "pauseVideo", args: [] }),
+      sound: (on) => ({ event: "command", func: on ? "unMute" : "mute", args: [] })
     },
     vimeo: {
       origin: "https://player.vimeo.com",
       ok: (d) => /^\d+$/.test(d.unfEmbedId) && (!d.unfEmbedHash || /^[a-f0-9]+$/i.test(d.unfEmbedHash)),
       url: (d) => `https://player.vimeo.com/video/${d.unfEmbedId}?background=1&autoplay=1&loop=1&muted=1&dnt=1${d.unfEmbedHash ? "&h=" + d.unfEmbedHash : ""}`,
-      msg: (on) => ({ method: on ? "play" : "pause" })
+      play: (on) => ({ method: on ? "play" : "pause" }),
+      sound: null // Vimeo's background mode is always muted.
     }
   };
 
@@ -224,7 +227,7 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
     root.style.setProperty("--unf-count", panels.length);
     if (interval) root.style.setProperty("--unf-interval", interval + "ms");
 
-    /* ---------- Captions & sound (local / direct-URL files only) ---------- */
+    /* ---------- Captions (local / direct-URL files) ---------- */
 
     function renderCaptions(p) {
       const box = p.querySelector(".unf-captions");
@@ -237,15 +240,75 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
       box.hidden = !cues || !wanted || !p.classList.contains("is-active");
     }
 
+    /* ---------- Embeds (YouTube / Vimeo) ---------- */
+
+    function embedOf(p) {
+      const m = p.querySelector(".unf-media");
+      const e = m && EMBED[m.dataset.unfEmbed];
+      return e && e.ok(m.dataset) ? { m, e } : null;
+    }
+
+    function post(x, msg) {
+      const f = x.m.querySelector("iframe");
+      if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify(msg), x.e.origin);
+    }
+
+    // Creates the iframe on first use. Returns true if it was just created (it autoplays itself).
+    function ensureIframe(x, p) {
+      if (x.m.querySelector("iframe")) return false;
+      const f = document.createElement("iframe");
+      f.src = x.e.url(x.m.dataset);
+      f.title = "";
+      f.tabIndex = -1;
+      f.setAttribute("aria-hidden", "true");
+      f.allow = "autoplay; fullscreen; picture-in-picture";
+      f.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube requires a referrer (Error 153 without it).
+      f.addEventListener("load", () => setTimeout(() => {
+        f.classList.add("is-loaded");
+        if (p.classList.contains("is-sound") && x.e.sound) post(x, x.e.sound(true)); // sound was requested before the player was ready
+      }, 700), { once: true });
+      x.m.appendChild(f);
+      return true;
+    }
+
+    /* ---------- Pause / play and sound controls ---------- */
+
+    const userPaused = (p) => p.dataset.unfUserPaused === "1";
+
+    function setPausedUI(p, paused) {
+      p.classList.toggle("is-paused", paused);
+      const b = p.querySelector(".unf-playback");
+      if (b) b.setAttribute("aria-label", paused ? text("PlayVideo", "Play video") : text("PauseVideo", "Pause video"));
+    }
+
+    function resume(p) {
+      delete p.dataset.unfUserPaused;
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      if (v) { loadVideo(p, v); play(v); }
+      else if (x && !ensureIframe(x, p)) post(x, x.e.play(true));
+      setPausedUI(p, false);
+    }
+
+    function pause(p, byUser) {
+      if (byUser) p.dataset.unfUserPaused = "1";
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      if (v) v.pause();
+      else if (x) post(x, x.e.play(false));
+      setPausedUI(p, true);
+    }
+
     function setSound(p, on) {
-      const v = p.querySelector("video");
       const b = p.querySelector(".unf-sound");
-      if (!v || !b) return;
-      v.muted = !on;
+      if (!b) return;
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
       p.classList.toggle("is-sound", on);
-      b.setAttribute("aria-pressed", String(on));
       b.setAttribute("aria-label", on ? text("SoundOff", "Turn sound off") : text("SoundOn", "Turn sound on"));
-      if (on) play(v); // A click is a user gesture, so browsers allow unmuted playback.
+      if (v) v.muted = !on;
+      else if (x && x.e.sound) post(x, x.e.sound(on));
+      if (on) resume(p); // A click is a user gesture, so browsers allow unmuted playback.
       renderCaptions(p);
     }
 
@@ -264,6 +327,8 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
           tr.track.addEventListener("cuechange", () => renderCaptions(p));
         }
       }
+      v.addEventListener("play", () => setPausedUI(p, false));
+      v.addEventListener("pause", () => setPausedUI(p, true));
       v.querySelectorAll("source[data-unf-src]").forEach((s) => { s.src = s.dataset.unfSrc; });
       v.load();
     }
@@ -271,38 +336,26 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
     /* ---------- Media per panel ---------- */
 
     function media(p, on) {
-      const m = p.querySelector(".unf-media");
-      if (!m) return;
-      const v = m.querySelector("video");
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      if (!v && !x) return;
 
-      if (v) {
-        if (on) {
-          loadVideo(p, v);
-          if (!RM.matches || p.classList.contains("is-sound")) play(v);
-        } else {
-          v.pause();
-          setSound(p, false);
-        }
-        renderCaptions(p);
-      }
-
-      const e = EMBED[m.dataset.unfEmbed];
-      if (!e || !e.ok(m.dataset)) return;
-      let f = m.querySelector("iframe");
-      if (f) {
-        if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify(e.msg(on)), e.origin);
+      if (!on) {
+        pause(p, false);
+        setSound(p, false);
         return;
       }
-      if (!on || RM.matches) return;
-      f = document.createElement("iframe");
-      f.src = e.url(m.dataset);
-      f.title = "";
-      f.tabIndex = -1;
-      f.setAttribute("aria-hidden", "true");
-      f.allow = "autoplay; fullscreen; picture-in-picture";
-      f.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube requires a referrer (Error 153 without it).
-      f.addEventListener("load", () => setTimeout(() => f.classList.add("is-loaded"), 700), { once: true });
-      m.appendChild(f);
+
+      // Autoplay unless the visitor paused this panel, or prefers reduced motion (then the play button starts it).
+      const go = !userPaused(p) && (!RM.matches || p.classList.contains("is-sound"));
+      if (v) {
+        loadVideo(p, v);
+        if (go) play(v);
+      } else if (go && !ensureIframe(x, p)) {
+        post(x, x.e.play(true));
+      }
+      setPausedUI(p, !go);
+      renderCaptions(p);
     }
 
     /* ---------- Events for analytics ----------
@@ -371,6 +424,13 @@ body{background:#eceae4;color:#23262a;font-family:system-ui,-apple-system,"Segoe
 
       const sb = p.querySelector(".unf-sound");
       if (sb) sb.addEventListener("click", () => { setSound(p, !p.classList.contains("is-sound")); setPlaying(false); });
+
+      const pb = p.querySelector(".unf-playback");
+      if (pb) pb.addEventListener("click", () => {
+        setPlaying(false);
+        if (p.classList.contains("is-paused")) resume(p);
+        else pause(p, true);
+      });
 
       p.addEventListener("mouseenter", () => {
         if (trigger !== "hover" || !FINE.matches || mq.matches || active < 0) return;
@@ -470,13 +530,14 @@ const VTT=URL.createObjectURL(new Blob(["WEBVTT\n\n00:00.000 --> 00:02.500\nMorn
 const DATA=[
   {label:"The lodge",kicker:"Blue Ridge valley",title:"A quiet place above the river",text:"Twelve rooms, one long porch, and nothing scheduled before breakfast.",btn:"Book a room",bg:"linear-gradient(160deg,#1f3a4a,#3e7383 55%,#9fc6c1)"},
   {label:"Trails",kicker:"Out the back door",title:"Forty miles of marked trail",text:"Ridge loops, creek walks, and one climb worth the early start.",btn:"See trail maps",bg:"linear-gradient(160deg,#2c3a1f,#5c7a3a 55%,#c2d49a)",video:"https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4",sound:true,captions:VTT},
-  {label:"Kitchen",kicker:"Farm to table",title:"Dinner from down the road",text:"The menu changes with whatever the neighbours are harvesting this week.",btn:"View the menu",bg:"linear-gradient(160deg,#43261d,#8e4f3a 55%,#e0a57e)",embed:{provider:"youtube",id:"aqz-KE-bpKQ"}},
+  {label:"Kitchen",kicker:"Farm to table",title:"Dinner from down the road",text:"The menu changes with whatever the neighbours are harvesting this week.",btn:"View the menu",bg:"linear-gradient(160deg,#43261d,#8e4f3a 55%,#e0a57e)",embed:{provider:"youtube",id:"aqz-KE-bpKQ"},sound:true},
   {label:"Stables",kicker:"Rides for all levels",title:"Meet the horses",text:"Guided rides leave twice a day. No experience needed, boots provided.",btn:"Reserve a ride",bg:"linear-gradient(160deg,#3a2f22,#7a6444 55%,#d3bf93)",embed:{provider:"vimeo",id:"1084537"}},
   {label:"Night sky",kicker:"Dark-sky site",title:"More stars than you remember",text:"No streetlights for eleven miles. The telescope is on the east lawn.",btn:"Plan a visit",bg:"linear-gradient(160deg,#0e1330,#2a3570 55%,#7b86c9)"},
   {label:"River",kicker:"Below the porch",title:"Cold water, warm rocks",text:"Two swimming holes and a rope swing that has outlasted three owners.",btn:"Find the path",bg:"linear-gradient(160deg,#0f3036,#1f6b73 55%,#8fd1cf)"},
   {label:"Library",kicker:"Rainy-day plan",title:"Four hundred books, one fireplace",text:"Borrow anything. Leave a note in the margin if you liked it.",btn:"Browse the shelves",bg:"linear-gradient(160deg,#2b1d2e,#624468 55%,#c7a3c9)"}
 ];
 const ICON='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 9v6h4l5 4V5L8 9H4z" fill="currentColor"/><path class="unf-ico-on" d="M16 8.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path class="unf-ico-off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>';
+const PLAY='<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path class="unf-ico-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/><path class="unf-ico-play" d="M8 5v14l11-7z" fill="currentColor"/></svg>';
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 // Mirrors tmpl/default.php so the demo behaves exactly like the installed module.
 function build(o){
@@ -493,7 +554,7 @@ function build(o){
         <span class="unf-teaser"><span class="unf-teaser-kicker">${esc(d.kicker)}</span><span class="unf-teaser-title">${esc(d.label)}</span><span class="unf-plus" aria-hidden="true"></span></span>
       </button>
       ${rest?`<button class="unf-close" type="button" aria-label="Close ${esc(d.label)}"></button>`:""}
-      ${d.sound?`<button class="unf-sound" type="button" aria-pressed="false" aria-label="Turn sound on">${ICON}</button>`:""}
+      ${d.video||d.embed?`<div class="unf-controls"><button class="unf-playback" type="button" aria-label="Pause video">${PLAY}</button>${d.sound?`<button class="unf-sound" type="button" aria-label="Turn sound on">${ICON}</button>`:""}</div>`:""}
       ${d.captions?'<div class="unf-captions" aria-hidden="true" hidden></div>':""}
       <div class="unf-content" id="${id}-c${i}" role="region" aria-labelledby="${id}-t${i}">
         <p class="unf-kicker">${esc(d.kicker)}</p>

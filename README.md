@@ -1,7 +1,7 @@
 # Unfolder
 
 **A lightweight hero accordion module for Joomla 5.4+ and Joomla 6.**
-By Chaotic Fish Design · Version 0.1.4 · GPL-2.0-or-later
+By Chaotic Fish Design · Version 0.1.5 · GPL-2.0-or-later
 
 Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover or click. Each panel can carry an image, a background video (media library file, direct URL, YouTube or Vimeo), a headline, short text and up to two buttons. It works with any template and does not rely on UIkit, Bootstrap, jQuery or any other framework.
 
@@ -44,7 +44,8 @@ Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover
 - **Mobile layouts:** stacked bars that expand on tap, or a swipe row of full cards. The breakpoint is configurable.
 - **Gradient backgrounds** for any panel and for the cover: linear or radial, 2–3 colours, any angle. They fill panels that have no image and double as placeholders while images load.
 - **Background video** from the media library, a direct HTTPS file URL, YouTube or Vimeo, loaded only when its panel first opens.
-- **Optional sound and WebVTT captions** for media-library and direct-URL videos.
+- **Pause/play button** on every video panel.
+- **Optional sound** for media-library, direct-URL and YouTube videos, with WebVTT captions for files and YouTube's own captions for YouTube.
 - **Mobile images:** an optional portrait crop per panel (and for the cover) used below the mobile breakpoint.
 - **Scheduling:** show-from and show-until dates per panel, checked on the server.
 - **Image shading, text position and animation speed** controls.
@@ -92,7 +93,7 @@ Then open `http://localhost:8000/unfolder-demo.html`. On macOS or Linux, use `py
 ## Installation
 
 1. In Joomla administrator go to **System → Install → Extensions**.
-2. Upload `mod_unfolder-0.1.4.zip`.
+2. Upload `mod_unfolder-0.1.5.zip`.
 3. Go to **Content → Site Modules → New → Unfolder**.
 
 The installer copies the module to `modules/mod_unfolder` and its assets to `media/mod_unfolder`.
@@ -125,7 +126,8 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 | Image Focus Point | Which part of the image stays visible when it is cropped into a narrow strip or the open panel. |
 | Background Gradient | Linear or radial; start, end and optional middle colour; angle for linear (0 = bottom to top, 90 = left to right, 180 = top to bottom). Fills the panel when there is no image or video, and shows behind the image while it loads. |
 | Video Source | None, Media library file, Direct file URL, YouTube or Vimeo. See [Video sources](#video-sources). |
-| Allow Sound | Media library and URL videos only. Adds a speaker button to the open panel. |
+| Allow Sound | Media library, direct URL and YouTube videos. Adds a speaker button to the open panel. Vimeo background videos are always silent. |
+| Show YouTube Captions | YouTube only. Turns on YouTube's own captions (if the video has them), shown inside the video frame. |
 | Captions File (.vtt) | WebVTT captions for media library and URL videos. See [Sound and captions](#sound-and-captions). |
 | Button 1 / Button 2 | Text plus a menu item or URL, with an optional new tab. Button 1 uses the accent style and Button 2 the outline style. A button with empty text is hidden. |
 
@@ -195,7 +197,9 @@ YouTube and Vimeo videos are scaled to cover the panel without black bars, and t
 
 ## Sound and captions
 
-Available for **media library** and **direct URL** videos. Sound for YouTube and Vimeo is planned for a later version (see [Roadmap](#roadmap)).
+Every video panel has a **pause/play button** in the bottom-right corner of the open panel. A panel the visitor paused stays paused when they come back to it. For visitors who prefer reduced motion, videos don't start by themselves; the button shows *Play* instead.
+
+**Sound** is available for **media library**, **direct URL** and **YouTube** videos. Vimeo's background mode is always silent. For YouTube, captions come from YouTube itself (**Show YouTube Captions**); the VTT options below apply to file videos.
 
 - **Allow Sound** adds a speaker button to the bottom-right of the open panel. Clicking it unmutes; closing or switching panels mutes again, so only one panel ever plays audio. Browsers permit this because the unmute is a direct click.
 - **Captions File (.vtt)** takes a site-relative path (e.g. `media/captions/trail.vtt`) or an HTTPS URL.
@@ -278,7 +282,7 @@ To ignore auto-rotation, check `e.detail.source !== 'auto'`.
 - **Reduced motion:** transitions are removed, videos don't autoplay, and auto-rotation is disabled for visitors who have reduced motion turned on.
 - **Auto-rotation** has a visible pause/play button, as WCAG 2.2.2 requires for content that moves on its own for more than five seconds.
 - **Headings:** only one H1 is ever output (see *Title Heading Level*).
-- **Background videos** are hidden from assistive technology; the sound button has a clear, translatable label.
+- **Every video has a pause/play button** (WCAG 2.2.2). Background videos are hidden from assistive technology; the pause and sound buttons have clear, translatable labels that change with their state.
 
 ## Performance
 
@@ -376,12 +380,12 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
   - the article's language
 
   Caching will be keyed per access level so one visitor's view is never served to another. The panel format was designed for this, so the layout, CSS and JS need no changes.
-- **Sound for YouTube and Vimeo:** needs testing, as Vimeo's background mode forces the video muted.
+- **Sound for Vimeo:** would mean switching from Vimeo's background player to its normal player; needs testing.
 
 ## File structure
 
 ```
-mod_unfolder-0.1.4.zip
+mod_unfolder-0.1.5.zip
 ├── mod_unfolder.xml              Manifest
 ├── services/provider.php         Service provider
 ├── src/
@@ -401,6 +405,12 @@ mod_unfolder-0.1.4.zip
 ```
 
 ## Changelog
+
+### 0.1.5 (2026-09)
+- **Pause/play button** on every video panel (media library, direct URL, YouTube and Vimeo), meeting WCAG 2.2.2. A paused panel stays paused when the visitor returns to it; with reduced motion, videos wait for the play button.
+- **Sound for YouTube** via **Allow Sound**, plus **Show YouTube Captions**.
+- **Admin:** panel rows can collapse and expand, with *Collapse all* / *Expand all*. Each row's header shows its number and label, updating as you type. Rows with validation errors open automatically.
+- Sound and pause buttons now announce their state through changing labels rather than `aria-pressed`.
 
 ### 0.1.4 (2026-09)
 - **Image Shading** slider (0–150%).

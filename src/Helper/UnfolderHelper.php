@@ -317,7 +317,13 @@ class UnfolderHelper
             case 'youtube':
                 $id = $this->youTubeId((string) $p->get('video_embed', ''));
 
-                return $id !== null ? ['kind' => 'youtube', 'id' => $id, 'hash' => ''] : null;
+                return $id !== null ? [
+                    'kind'       => 'youtube',
+                    'id'         => $id,
+                    'hash'       => '',
+                    'sound'      => (bool) (int) $p->get('sound', 0),
+                    'ytCaptions' => (bool) (int) $p->get('yt_captions', 0),
+                ] : null;
 
             case 'vimeo':
                 $vimeo = $this->vimeoId((string) $p->get('video_embed', ''));

@@ -55,7 +55,11 @@
 	<field name="video_file" type="media" types="videos" preview="false" label="MOD_UNFOLDER_P_VIDEO_FILE_LABEL" showon="video_source:media"/>
 	<field name="video_url" type="url" filter="url" label="MOD_UNFOLDER_P_VIDEO_URL_LABEL" description="MOD_UNFOLDER_P_VIDEO_URL_DESC" showon="video_source:url"/>
 	<field name="video_embed" type="url" filter="url" label="MOD_UNFOLDER_P_VIDEO_EMBED_LABEL" description="MOD_UNFOLDER_P_VIDEO_EMBED_DESC" showon="video_source:youtube,vimeo"/>
-	<field name="sound" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_SOUND_LABEL" description="MOD_UNFOLDER_P_SOUND_DESC" showon="video_source:media,url">
+	<field name="sound" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_SOUND_LABEL" description="MOD_UNFOLDER_P_SOUND_DESC" showon="video_source:media,url,youtube">
+		<option value="0">JNO</option>
+		<option value="1">JYES</option>
+	</field>
+	<field name="yt_captions" type="radio" layout="joomla.form.field.radio.switcher" default="0" filter="integer" label="MOD_UNFOLDER_P_YT_CAPTIONS_LABEL" description="MOD_UNFOLDER_P_YT_CAPTIONS_DESC" showon="video_source:youtube">
 		<option value="0">JNO</option>
 		<option value="1">JYES</option>
 	</field>

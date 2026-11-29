@@ -1,4 +1,4 @@
-/*! Unfolder v0.1.4 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
+/*! Unfolder v0.1.5 | (C) 2026 Chaotic Fish Design | GPL-2.0-or-later */
 (() => {
   "use strict";
 
@@ -10,14 +10,16 @@
     youtube: {
       origin: "https://www.youtube-nocookie.com",
       ok: (d) => /^[\w-]{6,20}$/.test(d.unfEmbedId),
-      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1`,
-      msg: (on) => ({ event: "command", func: on ? "playVideo" : "pauseVideo", args: [] })
+      url: (d) => `https://www.youtube-nocookie.com/embed/${d.unfEmbedId}?autoplay=1&mute=1&loop=1&playlist=${d.unfEmbedId}&controls=0&playsinline=1&rel=0&disablekb=1&iv_load_policy=3&enablejsapi=1${d.unfEmbedCc === "1" ? "&cc_load_policy=1" : ""}`,
+      play: (on) => ({ event: "command", func: on ? "playVideo" : "pauseVideo", args: [] }),
+      sound: (on) => ({ event: "command", func: on ? "unMute" : "mute", args: [] })
     },
     vimeo: {
       origin: "https://player.vimeo.com",
       ok: (d) => /^\d+$/.test(d.unfEmbedId) && (!d.unfEmbedHash || /^[a-f0-9]+$/i.test(d.unfEmbedHash)),
       url: (d) => `https://player.vimeo.com/video/${d.unfEmbedId}?background=1&autoplay=1&loop=1&muted=1&dnt=1${d.unfEmbedHash ? "&h=" + d.unfEmbedHash : ""}`,
-      msg: (on) => ({ method: on ? "play" : "pause" })
+      play: (on) => ({ method: on ? "play" : "pause" }),
+      sound: null // Vimeo's background mode is always muted.
     }
   };
 
@@ -51,7 +53,7 @@
     root.style.setProperty("--unf-count", panels.length);
     if (interval) root.style.setProperty("--unf-interval", interval + "ms");
 
-    /* ---------- Captions & sound (local / direct-URL files only) ---------- */
+    /* ---------- Captions (local / direct-URL files) ---------- */
 
     function renderCaptions(p) {
       const box = p.querySelector(".unf-captions");
@@ -64,15 +66,75 @@
       box.hidden = !cues || !wanted || !p.classList.contains("is-active");
     }
 
+    /* ---------- Embeds (YouTube / Vimeo) ---------- */
+
+    function embedOf(p) {
+      const m = p.querySelector(".unf-media");
+      const e = m && EMBED[m.dataset.unfEmbed];
+      return e && e.ok(m.dataset) ? { m, e } : null;
+    }
+
+    function post(x, msg) {
+      const f = x.m.querySelector("iframe");
+      if (f && f.contentWindow) f.contentWindow.postMessage(JSON.stringify(msg), x.e.origin);
+    }
+
+    // Creates the iframe on first use. Returns true if it was just created (it autoplays itself).
+    function ensureIframe(x, p) {
+      if (x.m.querySelector("iframe")) return false;
+      const f = document.createElement("iframe");
+      f.src = x.e.url(x.m.dataset);
+      f.title = "";
+      f.tabIndex = -1;
+      f.setAttribute("aria-hidden", "true");
+      f.allow = "autoplay; fullscreen; picture-in-picture";
+      f.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube requires a referrer (Error 153 without it).
+      f.addEventListener("load", () => setTimeout(() => {
+        f.classList.add("is-loaded");
+        if (p.classList.contains("is-sound") && x.e.sound) post(x, x.e.sound(true)); // sound was requested before the player was ready
+      }, 700), { once: true });
+      x.m.appendChild(f);
+      return true;
+    }
+
+    /* ---------- Pause / play and sound controls ---------- */
+
+    const userPaused = (p) => p.dataset.unfUserPaused === "1";
+
+    function setPausedUI(p, paused) {
+      p.classList.toggle("is-paused", paused);
+      const b = p.querySelector(".unf-playback");
+      if (b) b.setAttribute("aria-label", paused ? text("PlayVideo", "Play video") : text("PauseVideo", "Pause video"));
+    }
+
+    function resume(p) {
+      delete p.dataset.unfUserPaused;
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      if (v) { loadVideo(p, v); play(v); }
+      else if (x && !ensureIframe(x, p)) post(x, x.e.play(true));
+      setPausedUI(p, false);
+    }
+
+    function pause(p, byUser) {
+      if (byUser) p.dataset.unfUserPaused = "1";
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      if (v) v.pause();
+      else if (x) post(x, x.e.play(false));
+      setPausedUI(p, true);
+    }
+
     function setSound(p, on) {
-      const v = p.querySelector("video");
       const b = p.querySelector(".unf-sound");
-      if (!v || !b) return;
-      v.muted = !on;
+      if (!b) return;
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
       p.classList.toggle("is-sound", on);
-      b.setAttribute("aria-pressed", String(on));
       b.setAttribute("aria-label", on ? text("SoundOff", "Turn sound off") : text("SoundOn", "Turn sound on"));
-      if (on) play(v); // A click is a user gesture, so browsers allow unmuted playback.
+      if (v) v.muted = !on;
+      else if (x && x.e.sound) post(x, x.e.sound(on));
+      if (on) resume(p); // A click is a user gesture, so browsers allow unmuted playback.
       renderCaptions(p);
     }
 
@@ -91,6 +153,8 @@
           tr.track.addEventListener("cuechange", () => renderCaptions(p));
         }
       }
+      v.addEventListener("play", () => setPausedUI(p, false));
+      v.addEventListener("pause", () => setPausedUI(p, true));
       v.querySelectorAll("source[data-unf-src]").forEach((s) => { s.src = s.dataset.unfSrc; });
       v.load();
     }
@@ -98,38 +162,26 @@
     /* ---------- Media per panel ---------- */
 
     function media(p, on) {
-      const m = p.querySelector(".unf-media");
-      if (!m) return;
-      const v = m.querySelector("video");
+      const v = p.querySelector(".unf-media video");
+      const x = embedOf(p);
+      if (!v && !x) return;
 
-      if (v) {
-        if (on) {
-          loadVideo(p, v);
-          if (!RM.matches || p.classList.contains("is-sound")) play(v);
-        } else {
-          v.pause();
-          setSound(p, false);
-        }
-        renderCaptions(p);
-      }
-
-      const e = EMBED[m.dataset.unfEmbed];
-      if (!e || !e.ok(m.dataset)) return;
-      let f = m.querySelector("iframe");
-      if (f) {
-        if (f.contentWindow) f.contentWindow.postMessage(JSON.stringify(e.msg(on)), e.origin);
+      if (!on) {
+        pause(p, false);
+        setSound(p, false);
         return;
       }
-      if (!on || RM.matches) return;
-      f = document.createElement("iframe");
-      f.src = e.url(m.dataset);
-      f.title = "";
-      f.tabIndex = -1;
-      f.setAttribute("aria-hidden", "true");
-      f.allow = "autoplay; fullscreen; picture-in-picture";
-      f.referrerPolicy = "strict-origin-when-cross-origin"; // YouTube requires a referrer (Error 153 without it).
-      f.addEventListener("load", () => setTimeout(() => f.classList.add("is-loaded"), 700), { once: true });
-      m.appendChild(f);
+
+      // Autoplay unless the visitor paused this panel, or prefers reduced motion (then the play button starts it).
+      const go = !userPaused(p) && (!RM.matches || p.classList.contains("is-sound"));
+      if (v) {
+        loadVideo(p, v);
+        if (go) play(v);
+      } else if (go && !ensureIframe(x, p)) {
+        post(x, x.e.play(true));
+      }
+      setPausedUI(p, !go);
+      renderCaptions(p);
     }
 
     /* ---------- Events for analytics ----------
@@ -198,6 +250,13 @@
 
       const sb = p.querySelector(".unf-sound");
       if (sb) sb.addEventListener("click", () => { setSound(p, !p.classList.contains("is-sound")); setPlaying(false); });
+
+      const pb = p.querySelector(".unf-playback");
+      if (pb) pb.addEventListener("click", () => {
+        setPlaying(false);
+        if (p.classList.contains("is-paused")) resume(p);
+        else pause(p, true);
+      });
 
       p.addEventListener("mouseenter", () => {
         if (trigger !== "hover" || !FINE.matches || mq.matches || active < 0) return;

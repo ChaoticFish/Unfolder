@@ -53,6 +53,11 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     . '<path class="unf-ico-on" d="M16 8.5a4 4 0 0 1 0 7M18.5 6a7.5 7.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
     . '<path class="unf-ico-off" d="M16.5 9.5l5 5m0-5l-5 5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>'
     . '</svg>';
+
+$playIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
+    . '<path class="unf-ico-pause" d="M7 5h3.5v14H7zM13.5 5H17v14h-3.5z" fill="currentColor"/>'
+    . '<path class="unf-ico-play" d="M8 5v14l11-7z" fill="currentColor"/>'
+    . '</svg>';
 ?>
 <section id="<?php echo $e($id); ?>" class="unf<?php echo $e($s['class']); ?>" aria-label="<?php echo $e($s['label']); ?>"
     data-unf-start="<?php echo $e($s['start']); ?>"
@@ -65,6 +70,8 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
     data-unf-l-play="<?php echo $e(Text::_('MOD_UNFOLDER_PLAY_ROTATION')); ?>"
     data-unf-l-sound-on="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_ON')); ?>"
     data-unf-l-sound-off="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_OFF')); ?>"
+    data-unf-l-pause-video="<?php echo $e(Text::_('MOD_UNFOLDER_PAUSE_VIDEO')); ?>"
+    data-unf-l-play-video="<?php echo $e(Text::_('MOD_UNFOLDER_PLAY_VIDEO')); ?>"
     style="<?php echo $e($s['style']); ?>">
     <?php if ($rest && ($s['cover'] || $s['coverGradient'] !== '')) : ?>
         <div class="unf-cover" aria-hidden="true"<?php if ($s['coverGradient'] !== '') : ?> style="--unf-cover:<?php echo $e($s['coverGradient']); ?>"<?php endif; ?>>
@@ -84,11 +91,11 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
             $video = $p['video'];
             $file  = $video && $video['kind'] === 'file';
             $embed = $video && !$file;
-            $sound = $file && $video['sound'];
+            $sound = $video && !empty($video['sound']); // file videos and YouTube
             $caps  = $file && $video['captions'] !== '';
             ?>
             <div class="unf-panel<?php echo $open ? ' is-active' : ''; ?>"<?php if ($p['anchor'] !== '') : ?> id="<?php echo $e($p['anchor']); ?>" data-unf-anchor="<?php echo $e($p['anchor']); ?>"<?php endif; ?><?php if ($caps) : ?> data-unf-captions="<?php echo $e($video['captionsDisplay']); ?>"<?php endif; ?>>
-                <div class="unf-media"<?php if ($p['gradient'] !== '') : ?> style="--unf-bg:<?php echo $e($p['gradient']); ?>"<?php endif; ?><?php if ($embed) : ?> data-unf-embed="<?php echo $e($video['kind']); ?>" data-unf-embed-id="<?php echo $e($video['id']); ?>"<?php if ($video['hash'] !== '') : ?> data-unf-embed-hash="<?php echo $e($video['hash']); ?>"<?php endif; ?><?php endif; ?>>
+                <div class="unf-media"<?php if ($p['gradient'] !== '') : ?> style="--unf-bg:<?php echo $e($p['gradient']); ?>"<?php endif; ?><?php if ($embed) : ?> data-unf-embed="<?php echo $e($video['kind']); ?>" data-unf-embed-id="<?php echo $e($video['id']); ?>"<?php if ($video['hash'] !== '') : ?> data-unf-embed-hash="<?php echo $e($video['hash']); ?>"<?php endif; ?><?php if (!empty($video['ytCaptions'])) : ?> data-unf-embed-cc="1"<?php endif; ?><?php endif; ?>>
                     <?php if ($p['image']) : ?>
                         <?php if ($p['imageMobile']) : ?><picture><?php echo $source($p['imageMobile']); ?><?php endif; ?>
                         <img src="<?php echo $e($p['image']['url']); ?>" alt="<?php echo $e($p['alt']); ?>" decoding="async"
@@ -117,8 +124,13 @@ $soundIcon = '<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'
                 <?php if ($rest) : ?>
                     <button class="unf-close" type="button" aria-label="<?php echo $e(Text::sprintf('MOD_UNFOLDER_CLOSE', $p['label'])); ?>"></button>
                 <?php endif; ?>
-                <?php if ($sound) : ?>
-                    <button class="unf-sound" type="button" aria-pressed="false" aria-label="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_ON')); ?>"><?php echo $soundIcon; ?></button>
+                <?php if ($video) : ?>
+                    <div class="unf-controls">
+                        <button class="unf-playback" type="button" aria-label="<?php echo $e(Text::_('MOD_UNFOLDER_PAUSE_VIDEO')); ?>"><?php echo $playIcon; ?></button>
+                        <?php if ($sound) : ?>
+                            <button class="unf-sound" type="button" aria-label="<?php echo $e(Text::_('MOD_UNFOLDER_SOUND_ON')); ?>"><?php echo $soundIcon; ?></button>
+                        <?php endif; ?>
+                    </div>
                 <?php endif; ?>
                 <?php if ($caps) : ?>
                     <div class="unf-captions" aria-hidden="true" hidden></div>
