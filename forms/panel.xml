@@ -72,6 +72,7 @@
 	</field>
 	<field name="loop_start" type="text" default="" maxlength="8" filter="string" hint="0:00" label="MOD_UNFOLDER_P_LOOP_START_LABEL" description="MOD_UNFOLDER_P_LOOP_DESC" showon="video_source:media,url,youtube,vimeo"/>
 	<field name="loop_end" type="text" default="" maxlength="8" filter="string" hint="0:15" label="MOD_UNFOLDER_P_LOOP_END_LABEL" description="MOD_UNFOLDER_P_LOOP_DESC" showon="video_source:media,url,youtube,vimeo"/>
+	<field name="loop_helper" type="unfolderloop" hiddenLabel="true" showon="video_source:media,url,youtube,vimeo"/>
 
 	<field name="spacer_buttons" type="spacer" label="MOD_UNFOLDER_P_SPACER_BUTTONS"/>
 	<field name="btn1_text" type="text" label="MOD_UNFOLDER_P_BTN1_TEXT_LABEL"/>

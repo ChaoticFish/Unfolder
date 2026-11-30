@@ -5,7 +5,7 @@
 	<creationDate>2026-11</creationDate>
 	<copyright>(C) 2026 Chaotic Fish Design. All rights reserved.</copyright>
 	<license>GNU General Public License version 2 or later; see LICENSE.txt</license>
-	<version>1.1.0</version>
+	<version>1.1.1</version>
 	<description>MOD_UNFOLDER_XML_DESCRIPTION</description>
 	<namespace path="src">ChaoticFishDesign\Module\Unfolder</namespace>
 	<scriptfile>script.php</scriptfile>

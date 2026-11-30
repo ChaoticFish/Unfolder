@@ -12,6 +12,7 @@ namespace ChaoticFishDesign\Module\Unfolder\Site\Field;
 
 use Joomla\CMS\Factory;
 use Joomla\CMS\Language\Text;
+use Joomla\CMS\Uri\Uri;
 
 /**
  * Loads the edit-screen helpers (media/js/unfolder-admin.js and its stylesheet) once,
@@ -29,11 +30,20 @@ final class AdminAssets
 
         self::$done = true;
 
-        $wa = Factory::getApplication()->getDocument()->getWebAssetManager();
+        $doc = Factory::getApplication()->getDocument();
+        $wa  = $doc->getWebAssetManager();
+        $doc->addScriptOptions('mod_unfolder.admin', ['root' => Uri::root()]);
         $wa->getRegistry()->addExtensionRegistryFile('mod_unfolder');
         $wa->useStyle('mod_unfolder.admin')->useScript('mod_unfolder.admin');
 
-        foreach (['PANEL', 'UNTITLED', 'COLLAPSE_ALL', 'EXPAND_ALL', 'HIDDEN', 'SCHEDULED', 'VIDEO', 'DUPLICATE', 'DUPLICATE_FULL'] as $key) {
+        $keys = [
+            'PANEL', 'UNTITLED', 'COLLAPSE_ALL', 'EXPAND_ALL', 'HIDDEN', 'SCHEDULED', 'VIDEO', 'DUPLICATE', 'DUPLICATE_SHORT', 'DUPLICATE_FULL',
+            'PREVIEW_OPEN', 'PREVIEW_STRIP', 'PREVIEW_PHONE', 'PREVIEW_COVER', 'PREVIEW_TITLE', 'PREVIEW_NOTE',
+            'LOOP_RANGE', 'LOOP_END', 'LOOP_WHOLE', 'LOOP_BAD', 'LOOP_NOW', 'LOOP_SET_FROM', 'LOOP_SET_UNTIL', 'LOOP_TRY', 'LOOP_STOP',
+            'LOOP_CHECK_YT', 'LOOP_CHECK_VIMEO', 'NEW_TAB',
+        ];
+
+        foreach ($keys as $key) {
             Text::script('MOD_UNFOLDER_ADMIN_' . $key);
         }
     }

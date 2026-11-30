@@ -1,11 +1,11 @@
 # Unfolder
 
 **A lightweight hero accordion module for Joomla 5.4+ and Joomla 6.**
-By Chaotic Fish Design · Version 1.1.0 · GPL-2.0-or-later
+By Chaotic Fish Design · Version 1.1.1 · GPL-2.0-or-later
 
 Unfolder replaces a scrolling hero banner with 1–7 panels that unfold on hover or click. Each panel can carry an image, a background video (media library file, direct URL, YouTube or Vimeo), a headline, short text and up to two buttons. It works with any template and does not rely on UIkit, Bootstrap, jQuery or any other framework.
 
-> **Live demo included.** The source zip (`mod_unfolder-1.1.0-source.zip`) contains `demo/unfolder-demo.html`, and the same file is published beside the download. Try every option before installing. See [Demo](#demo).
+> **Live demo included.** The source zip (`mod_unfolder-1.1.1-source.zip`) contains `demo/unfolder-demo.html`, and the same file is published beside the download. Try every option before installing. See [Demo](#demo).
 
 ---
 
@@ -103,7 +103,7 @@ Then open `http://localhost:8000/unfolder-demo.html`. On macOS or Linux, use `py
 ## Installation
 
 1. In Joomla administrator go to **System → Install → Extensions**.
-2. Upload `mod_unfolder-1.1.0.zip` as it is (don't unpack it first).
+2. Upload `mod_unfolder-1.1.1.zip` as it is (don't unpack it first).
 3. Go to **Content → Site Modules → New → Unfolder**.
 
 The installer copies the module to `modules/mod_unfolder` and its assets to `media/mod_unfolder`.
@@ -119,7 +119,9 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 
 **Working with several panels:** each panel row has a header showing its number and label. Click it to collapse or expand the row, or use **Collapse all / Expand all**. Collapsed rows show teal pills for **Hidden** (Show This Panel is off), **Scheduled** (a Show From or Show Until date is set) and **Video** (a video source is chosen), so you can check every panel's state without opening it.
 
-**Duplicate:** the copy button (beside + and −) on each row adds a copy of that panel straight after it, with every field filled in. Change its label and Link Name (two panels can't share a Link Name). The button does nothing once the module has 7 panels.
+**Row headers:** each header is a tinted bar across the row; click anywhere on it to fold the row away or open it again. A folded row shows a small thumbnail: the panel image, else YouTube's own frame for a YouTube panel, else the gradient.
+
+**Duplicate:** the **Duplicate** button at the right of each header adds a copy of that panel straight after it, with every field filled in. A Link Name gets a number so it stays unique (`film` → `film-2`, then `film-3`). Change the label as you like. At 7 panels it shows a warning instead.
 
 **Tip:** for a homepage hero where this is the page's main heading, set **Appearance → Title Heading Level** to **H1**.
 
@@ -139,7 +141,7 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 | Image | Background image. It is also used as the video poster. |
 | Mobile Image | Optional portrait crop used below the mobile breakpoint. If the panel has no main image, the mobile image is used everywhere. |
 | Decorative Image / Alt Text | Mark the image as decorative when it adds no information; otherwise describe it. |
-| Image Focus Point | Which part of the image stays visible when it is cropped into a narrow strip or the open panel. **Click the thumbnail** to choose a spot (saved as e.g. `30% 70%`), or type a position: `30% 70%`, or a named one such as `center` or `left top`. **Centre** resets it. Panels saved in 1.0 keep their named position. |
+| Image Focus Point | Which part of the image stays visible when it is cropped into a narrow strip or the open panel. **Click the thumbnail** to choose a spot (saved as e.g. `30% 70%`), or type a position: `30% 70%`, or a named one such as `center` or `left top`. **Centre** resets it. Panels saved in 1.0 keep their named position. Under the picker, **crop previews** show the image as an open panel, a closed strip and on a phone, with the panel's shading and a sample title at its Text Position. They use your Appearance and Mobile settings on a 1440 × 900 screen. |
 | Own Image Shading / Image Shading | Off. Turn on to give this panel its own shading (0–150%) instead of **Appearance → Image Shading**, e.g. for one much brighter image. |
 | Text Position | *Use module setting* (default), *Bottom left*, *Bottom centre* or *Centre*, for this panel only. On mobile, text always sits at the bottom. |
 | Background Gradient | Linear or radial; start, end and optional middle colour; angle for linear (0 = bottom to top, 90 = left to right, 180 = top to bottom). Fills the panel when there is no image or video, and shows behind the image while it loads. |
@@ -147,7 +149,7 @@ The installer copies the module to `modules/mod_unfolder` and its assets to `med
 | Allow Sound | Media library, direct URL and YouTube videos. Adds a speaker button to the open panel. Vimeo background videos are always silent. |
 | Show YouTube Captions | YouTube only. Turns on YouTube's own captions (if the video has them), shown inside the video frame. |
 | Captions File (.vtt) | WebVTT captions for media library and URL videos. See [Sound and captions](#sound-and-captions). |
-| Loop From / Loop Until | Optional. Play only part of the video, over and over: seconds (`90`) or minutes:seconds (`1:30`). Leave both empty for the whole video. Only From: plays from there to the end, then back to From. Only Until: plays from the start to there. See [Loop a section](#loop-a-section). |
+| Loop From / Loop Until | Optional. Play only part of the video, over and over: seconds (`90`) or minutes:seconds (`1:30`). Leave both empty for the whole video. Only From: plays from there to the end, then back to From. Only Until: plays from the start to there. A line underneath says what will play. **Media library and URL videos** get a small player: pause where you want, then **Set Loop From here** or **Set Loop Until here**, and **Play the loop** to check it. **YouTube and Vimeo** get a link that opens the video at Loop From. See [Loop a section](#loop-a-section). |
 | Button 1 / Button 2 | Text plus a menu item or URL, with an optional new tab. Button 1 uses the accent style and Button 2 the outline style. A button with empty text is hidden. |
 
 ### Behaviour tab
@@ -427,7 +429,7 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 - **Vimeo videos are always silent.** Vimeo's background player forces mute. Use a media library file, direct URL or YouTube if a panel needs sound.
 - **YouTube may briefly show its logo or title** when a video starts. That is YouTube's player, not something a site can fully hide.
 - **The collapsible panel rows and Duplicate button in the admin** enhance Joomla's own repeatable subform. If a future Joomla release changes that form's markup, the rows may simply stop collapsing or the copy button may not appear; the panel fields themselves keep working.
-- **Duplicate** copies field values by name. Text, lists, switches, dates and sliders copy reliably; the image preview and colour swatches may not refresh until you open the field (the value is copied either way). *This is a guess until it is checked in a live admin.*
+- **Duplicate** copies field values by name. Checked on Joomla 6.2 with text, lists, switches, dates, sliders, images and video.
 - **Loop sections for YouTube and Vimeo** depend on each player's messages; see [Loop a section](#loop-a-section).
 
 ## Roadmap
@@ -446,7 +448,7 @@ YouTube requires the embedding page to send a referrer. Unfolder's iframe alread
 ## File structure
 
 ```
-mod_unfolder-1.1.0.zip               Install zip
+mod_unfolder-1.1.1.zip               Install zip
 ├── mod_unfolder.xml                 Manifest (with the CFD update server)
 ├── script.php                       Install checks: PHP 8.2, Joomla 5.4, complete zip
 ├── services/provider.php            Service provider
@@ -456,7 +458,8 @@ mod_unfolder-1.1.0.zip               Install zip
 │   └── Field/
 │       ├── AdminAssets.php          Loads the edit-screen script and styles once
 │       ├── UnfolderrangeField.php   Slider with live value readout (admin)
-│       └── UnfolderfocusField.php   Focus point picker (admin)
+│       ├── UnfolderfocusField.php   Focus point picker and crop previews (admin)
+│       └── UnfolderloopField.php    Loop helper under Loop From / Until (admin)
 ├── tmpl/default.php                 Layout (override-friendly)
 ├── forms/panel.xml                  Panel fields (subform)
 ├── language/en-GB/                  mod_unfolder.ini, mod_unfolder.sys.ini
@@ -467,12 +470,20 @@ mod_unfolder-1.1.0.zip               Install zip
 ├── README.md                        This file (not installed)
 └── LICENSE.txt                      GNU GPL v2
 
-mod_unfolder-1.1.0-source.zip        Everything above, plus:
+mod_unfolder-1.1.1-source.zip        Everything above, plus:
 ├── build.py                         Checks, minifies, refreshes the demo, builds both zips, releases
 └── demo/unfolder-demo.html          Standalone demo (also published beside the download)
 ```
 
 ## Changelog
+
+### 1.1.1 (2026-11)
+- **Admin row headers:** a tinted bar across each panel row, so it's clear the whole header folds the row away; the text no longer sits in the middle on Joomla 6.
+- **Duplicate** moved into the header bar, with a visible label. On Joomla 6 the copy button sat over the first field.
+- **Duplicate** numbers the Link Name of the copy (`film-2`, `film-3`…), so two panels never share one.
+- **Thumbnails** in folded rows: the panel image, else the YouTube frame, else the gradient.
+- **Crop previews** under the focus point picker: open panel, strip and phone, with the panel's shading and text position.
+- **Loop helper:** a summary of what will play, a small player with **Set Loop From here** / **Set Loop Until here** / **Play the loop** for file videos, and a link to check YouTube and Vimeo at Loop From.
 
 ### 1.1.0 (2026-11)
 - **Updates:** listed on the Chaotic Fish Design update server, so future versions appear in **System → Update → Extensions**. Sites on 1.0.x install this version by hand once.
